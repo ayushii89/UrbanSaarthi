@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UrbanSaarthi — Hospital Authority Portal</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+  <div id="app-container">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" style="display: flex;">
+      <div class="sidebar-header">
+        <div class="text-20">📍</div>
+        <div class="sidebar-title">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-white">Urban</span><span class="font-bold text-saffron">Saarthi</span>
+          </div>
+          <div class="text-11 text-muted">Hospital Portal</div>
+        </div>
+      </div>
+
+      <div class="sidebar-menu">
+        <a class="menu-item active" data-target="screen-dashboard">
+          <span>📊</span> Dashboard
+        </a>
+        <a class="menu-item" data-target="screen-database">
+          <span>🩸</span> Blood Database
+        </a>
+        <a class="menu-item" data-target="screen-mass-notify">
+          <span>🔔</span> Send Notification
+        </a>
+        <a class="menu-item" data-target="screen-post-req">
+          <span>📋</span> Post Requirement
+        </a>
+        <a class="menu-item" data-target="screen-analytics">
+          <span>📈</span> रक्त AI Analytics
+        </a>
+        <a class="menu-item" data-target="screen-tracker">
+          <span class="pulse-red"></span> Live Tracker
+        </a>
+        <a class="menu-item" style="opacity: 0.5;">
+          <span>⚙️</span> Hospital Settings
+        </a>
+        <a class="menu-item" id="btn-logout" style="margin-top: auto;">
+          <span>🚪</span> Logout
+        </a>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="text-13 font-bold text-white" id="sidebar-hospital-name">🏥 LNJP Hospital</div>
+        <div class="text-11 text-muted mb-2">Blood Bank Division</div>
+        <div class="text-11 text-muted mb-4">Dr. Ramesh Verma</div>
+        <div class="flex items-center gap-2">
+          <div style="width:8px;height:8px;background:var(--green);border-radius:50%;"></div>
+          <span class="text-11 text-green">System Online</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content wrapper -->
+    <main id="main-content" class="main-content">
+
+
+
+      <!-- SCREEN 1: LOGIN -->
+      <section id="screen-login" class="screen full-height">
+        <div class="login-wrap">
+          <div class="flex items-center gap-2 flex-col mb-6">
+            <div class="text-48">📍</div>
+            <div class="text-28 font-bold text-white">Urban<span class="text-saffron">Saarthi</span></div>
+            <div class="text-13 text-muted uppercase" style="letter-spacing:1px;">Hospital Authority Portal</div>
+          </div>
+
+          <div class="auth-badge">
+            🏥 Restricted Access — Verified Hospitals Only
+          </div>
+
+          <div class="login-card">
+            <div class="text-20 font-bold text-white mb-2">Authority Login</div>
+            <div class="text-12 text-muted mb-2">Select Your Institution</div>
+
+            <div class="login-field" style="margin-top:0; margin-bottom: 24px;">
+              <div class="input-group">
+                <span class="icon">🏥</span>
+                <select id="login-hospital-select">
+                  <option value="LNJP Hospital" selected>LNJP Hospital</option>
+                  <option value="RML Hospital">RML Hospital</option>
+                  <option value="Lady Hardinge Medical College">Lady Hardinge Medical College</option>
+                  <option value="Guru Nanak Eye Centre">Guru Nanak Eye Centre</option>
+                  <option value="Northern Railway Central Hospital">Northern Railway Central Hospital</option>
+                  <option value="Lok Nayak Eye Hospital">Lok Nayak Eye Hospital</option>
+                  <option value="G.B. Pant Hospital">G.B. Pant Hospital</option>
+                  <option value="Maulana Azad Medical College">Maulana Azad Medical College</option>
+                  <option value="Mohalla Clinic Super Centre">Mohalla Clinic Super Centre</option>
+                  <option value="Dr. N.C. Joshi Memorial Hospital">Dr. N.C. Joshi Memorial Hospital</option>
+                  <option value="Kasturba Hospital">Kasturba Hospital</option>
+                  <option value="Charak Palika Hospital">Charak Palika Hospital</option>
+                  <option value="Sardar Vallabh Bhai Patel Hospital">Sardar Vallabh Bhai Patel Hospital</option>
+                  <option value="Safdarjung Hospital">Safdarjung Hospital</option>
+                  <option value="AIIMS">AIIMS</option>
+                  <option value="Hindu Rao Hospital">Hindu Rao Hospital</option>
+                  <option value="Bara Hindu Rao Hospital">Bara Hindu Rao Hospital</option>
+                  <option value="Chacha Nehru Bal Chikitsalaya">Chacha Nehru Bal Chikitsalaya</option>
+                  <option value="Jag Pravesh Chandra Hospital">Jag Pravesh Chandra Hospital</option>
+                  <option value="Acharya Shree Bhikshu Hospital">Acharya Shree Bhikshu Hospital</option>
+                  <option value="Pt. Madan Mohan Malviya Hospital">Pt. Madan Mohan Malviya Hospital</option>
+                  <option value="Aruna Asaf Ali Govt Hospital">Aruna Asaf Ali Govt Hospital</option>
+                  <option value="Deen Dayal Upadhyay Hospital (DDU)">Deen Dayal Upadhyay Hospital (DDU)</option>
+                  <option value="Deep Chand Bandhu Hospital">Deep Chand Bandhu Hospital</option>
+                  <option value="Lal Bahadur Shastri Hospital">Lal Bahadur Shastri Hospital</option>
+                  <option value="Dr. Hedgewar Arogya Sansthan">Dr. Hedgewar Arogya Sansthan</option>
+                  <option value="Balak Ram Hospital">Balak Ram Hospital</option>
+                  <option value="Sushila Jawahar Lal Nehru Hospital">Sushila Jawahar Lal Nehru Hospital</option>
+                  <option value="Ambedkar Nagar Hospital">Ambedkar Nagar Hospital</option>
+                  <option value="Kondli CHC Hospital">Kondli CHC Hospital</option>
+                  <option value="ILBS Hospital">ILBS Hospital</option>
+                  <option value="Dada Dev Matri Hospital">Dada Dev Matri Hospital</option>
+                  <option value="Bhagwan Mahavir Hospital">Bhagwan Mahavir Hospital</option>
+                  <option value="Janakpuri Super Speciality Hospital">Janakpuri Super Speciality Hospital</option>
+                  <option value="GTB Hospital">GTB Hospital</option>
+                  <option value="BJRM Hospital">BJRM Hospital</option>
+                  <option value="Sanjay Gandhi Memorial Hospital">Sanjay Gandhi Memorial Hospital</option>
+                  <option value="IHBAS">IHBAS (Institute of Human Behaviour and Allied Sciences)</option>
+                  <option value="Delhi State Cancer Institute">Delhi State Cancer Institute</option>
+                  <option value="Rajiv Gandhi Super Speciality">Rajiv Gandhi Super Speciality</option>
+                  <option value="Babasaheb Ambedkar Hospital">Babasaheb Ambedkar Hospital</option>
+                  <option value="Rao Tula Ram Memorial Hospital">Rao Tula Ram Memorial Hospital</option>
+                  <option value="Dr. BSA Hospital">Dr. BSA Hospital</option>
+                  <option value="Burari Hospital">Burari Hospital</option>
+                  <option value="Maharishi Valmiki Hospital">Maharishi Valmiki Hospital</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="login-field">
+              <label>HOSPITAL ID</label>
+              <div class="input-group">
+                <span class="icon">🏥</span>
+                <input type="text" id="login-username" placeholder="hospital named.us" value="hospital named.us">
+              </div>
+            </div>
+
+            <div class="login-field">
+              <label>AUTHORITY PASSWORD</label>
+              <div class="input-group">
+                <span class="icon">🔒</span>
+                <input type="password" id="login-password" value="pass123">
+                <span class="right-icon">👁️</span>
+              </div>
+            </div>
+
+            <div class="login-field mb-6">
+              <label>DIVISION</label>
+              <div class="input-group">
+                <select>
+                  <option>Blood Bank Division</option>
+                  <option>Emergency Department</option>
+                  <option>ICU Management</option>
+                  <option>Surgery Department</option>
+                  <option>Hospital Director Office</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between mb-6">
+              <span class="text-13 text-white">Keep me logged in</span>
+              <label class="toggle-switch">
+                <input type="checkbox" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <button class="btn-primary-saffron" id="btn-submit-login">
+              Login to Authority Portal →
+            </button>
+
+            <div class="text-10 text-muted center mt-4 mb-2 flex-col gap-2">
+              <div>🔒 256-bit encrypted secure login</div>
+              <div>Authorized personnel only</div>
+            </div>
+          </div>
+
+          <div class="text-11 text-muted center mt-8">
+            <div>Trouble logging in? Contact</div>
+            <div>MCD IT Helpdesk: 1800-111-MCD</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: DASHBOARD -->
+      <section id="screen-dashboard" class="screen active">
+
+        <div class="stats-strip">
+          <div class="stat-card border-t-saffron">
+            <div class="text-11 text-muted font-bold mb-2">TOTAL REGISTERED DONORS</div>
+            <div class="text-32 font-bold text-saffron mb-2" id="stat-donors">2,84,719</div>
+            <div class="flex items-center justify-between">
+              <span class="text-10 text-muted">Delhi NCR</span>
+              <span class="text-10 text-green">↑ 1,247 new this week</span>
+            </div>
+          </div>
+
+          <div class="stat-card border-t-green">
+            <div class="text-11 text-muted font-bold mb-2">AVAILABLE TODAY</div>
+            <div class="text-32 font-bold text-green mb-2" id="stat-available">1,89,234</div>
+            <div class="flex items-center justify-between">
+              <span class="text-10 text-muted">Eligible donors</span>
+              <span class="text-10 text-green">67% of total</span>
+            </div>
+          </div>
+
+          <div class="stat-card border-t-red">
+            <div class="text-11 text-muted font-bold mb-2">ACTIVE REQUESTS</div>
+            <div class="text-32 font-bold text-red mb-2" id="stat-requests">3</div>
+            <div class="flex items-center justify-between">
+              <span class="text-10 text-muted">Blood requirements live</span>
+              <span class="pulse-red"></span>
+            </div>
+          </div>
+
+          <div class="stat-card border-t-blue">
+            <div class="text-11 text-muted font-bold mb-2">DONATIONS THIS MONTH</div>
+            <div class="text-32 font-bold text-blue mb-2" id="stat-donations">847</div>
+            <div class="flex items-center justify-between">
+              <span class="text-10 text-muted">Units collected</span>
+              <span class="text-10 text-green">↑ +12% vs last month</span>
+            </div>
+          </div>
+
+          <div class="stat-card border-t-amber">
+            <div class="text-11 text-muted font-bold mb-2">PENDING NOTIFICATIONS</div>
+            <div class="text-32 font-bold text-amber mb-2" id="stat-pending">234</div>
+            <div class="flex items-center justify-between">
+              <span class="text-10 text-muted">Donors not responded</span>
+            </div>
+          </div>
+
+          <div class="stat-card border-t-purple">
+            <div class="text-11 text-muted font-bold mb-2">LIVES IMPACTED</div>
+            <div class="text-32 font-bold text-purple mb-2" id="stat-lives">1,247</div>
+            <div class="flex items-center justify-between">
+              <span class="text-10 text-muted">This year via UrbanSaarthi</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-classification">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <div class="text-14 font-bold text-white mb-2">🤖 रक्त AI BLOOD GROUP CLASSIFICATION</div>
+              <div class="text-11 text-muted uppercase">REAL-TIME DONOR INTELLIGENCE</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-10 text-saffron uppercase">Last updated: 2 min ago</span>
+              <div style="width:6px;height:6px;background:var(--green);border-radius:50%;"></div>
+            </div>
+          </div>
+
+          <div class="blood-grid">
+            <!-- Card A+ -->
+            <div class="blood-card">
+              <div class="text-40 font-bold text-white center mb-4">A+</div>
+              <div class="text-18 font-bold text-saffron center" id="donors-a-plus">42,847</div>
+              <div class="text-10 text-muted center mb-4">Registered donors</div>
+              <div class="status-bar-bg">
+                <div style="width: 66%; background: var(--green);"></div>
+                <div style="width: 19%; background: var(--amber);"></div>
+                <div style="width: 15%; background: var(--red);"></div>
+              </div>
+              <div class="flex-col gap-2 mt-4 mb-4 text-11 text-muted">
+                <div><span>📍</span> Ward 47 nearest: 847 donors</div>
+                <div><span>⏱️</span> Avg response: 8 min</div>
+                <div><span>✅</span> Last match: 2 hours ago</div>
+              </div>
+              <button class="btn-outline-saffron w-full">🔔 Send Alert</button>
+            </div>
+
+            <!-- Card A- -->
+            <div class="blood-card">
+              <div class="flex justify-between w-full">
+                <div class="text-40 font-bold text-white center mb-4 w-full">A-</div>
+                <div class="pill-badge"
+                  style="position:absolute; right:10px;top:10px; background:rgba(245,158,11,0.1);color:var(--amber);">
+                  LOW</div>
+              </div>
+              <div class="text-18 font-bold text-saffron center" id="donors-a-minus">8,234</div>
+              <div class="text-10 text-muted center mb-4">Registered donors</div>
+              <div class="status-bar-bg">
+                <div style="width: 40%; background: var(--green);"></div>
+                <div style="width: 30%; background: var(--amber);"></div>
+                <div style="width: 30%; background: var(--red);"></div>
+              </div>
+              <button class="btn-outline-saffron w-full mt-4">🔔 Send Alert</button>
+            </div>
+
+            <!-- Card B+ -->
+            <div class="blood-card">
+              <div class="text-40 font-bold text-white center mb-4">B+</div>
+              <div class="text-18 font-bold text-saffron center" id="donors-b-plus">38,921</div>
+              <div class="text-10 text-muted center mb-4">Registered donors</div>
+              <div class="status-bar-bg">
+                <div style="width: 70%; background: var(--green);"></div>
+                <div style="width: 20%; background: var(--amber);"></div>
+                <div style="width: 10%; background: var(--red);"></div>
+              </div>
+              <button class="btn-outline-saffron w-full mt-4">🔔 Send Alert</button>
+            </div>
+
+            <!-- Card B- -->
+            <div class="blood-card">
+              <div class="flex justify-between w-full">
+                <div class="text-40 font-bold text-white center mb-4 w-full">B-</div>
+                <div class="pill-badge"
+                  style="position:absolute; right:10px;top:10px; background:rgba(245,158,11,0.1);color:var(--amber);">
+                  LOW</div>
+              </div>
+              <div class="text-18 font-bold text-saffron center" id="donors-b-minus">6,847</div>
+              <div class="text-10 text-muted center mb-4">Registered donors</div>
+              <div class="status-bar-bg">
+                <div style="width: 35%; background: var(--green);"></div>
+                <div style="width: 40%; background: var(--amber);"></div>
+                <div style="width: 25%; background: var(--red);"></div>
+              </div>
+              <button class="btn-outline-saffron w-full mt-4">🔔 Send Alert</button>
+            </div>
+
+            <!-- Card O+ -->
+            <div class="blood-card" style="border-top-color: var(--green);">
+              <div class="text-40 font-bold text-white center mb-4">O+</div>
+              <div class="text-18 font-bold text-saffron center" id="donors-o-plus">67,234</div>
+              <div class="text-10 text-muted center mb-4">Registered donors</div>
+              <div class="status-bar-bg">
+                <div style="width: 80%; background: var(--green);"></div>
+                <div style="width: 10%; background: var(--amber);"></div>
+                <div style="width: 10%; background: var(--red);"></div>
+              </div>
+              <button class="btn-outline-saffron w-full mt-4">🔔 Send Alert</button>
+            </div>
+
+            <!-- Card O- CRITICAL -->
+            <div class="blood-card critical">
+              <div class="flex justify-between w-full">
+                <div class="text-40 font-bold text-white center mb-4 w-full">O-</div>
+                <div class="pill-badge flash-badge"
+                  style="position:absolute; right:10px;top:10px; background:rgba(239,68,68,0.2);color:var(--red);border:1px solid var(--red);">
+                  CRITICAL LOW</div>
+              </div>
+              <div class="text-18 font-bold text-red center" id="donors-o-minus">4,123</div>
+              <div class="text-10 text-muted center mb-4">Registered donors</div>
+              <div class="status-bar-bg">
+                <div style="width: 15%; background: var(--green);"></div>
+                <div style="width: 25%; background: var(--amber);"></div>
+                <div style="width: 60%; background: var(--red);"></div>
+              </div>
+              <div class="flex-col gap-2 mt-4 mb-4 text-11 text-muted">
+                <div><span>📍</span> Ward 47 nearest: 112 donors</div>
+                <div><span>⏱️</span> Avg response: 14 min</div>
+                <div><span>⚠️</span> Stock highly unstable</div>
+              </div>
+              <button class="btn-primary-red w-full" style="height:36px;font-size:12px;">🔔 Emergency Alert</button>
+            </div>
+
+            <!-- Card AB+ -->
+            <div class="blood-card">
+              <div class="text-40 font-bold text-white center mb-4">AB+</div>
+              <div class="text-18 font-bold text-saffron center" id="donors-ab-plus">18,472</div>
+              <div class="text-10 text-muted center mb-4">Registered donors</div>
+              <div class="status-bar-bg">
+                <div style="width: 60%; background: var(--green);"></div>
+                <div style="width: 30%; background: var(--amber);"></div>
+                <div style="width: 10%; background: var(--red);"></div>
+              </div>
+              <button class="btn-outline-saffron w-full mt-4">🔔 Send Alert</button>
+            </div>
+
+            <!-- Card AB- CRITICAL -->
+            <div class="blood-card critical">
+              <div class="flex justify-between w-full">
+                <div class="text-40 font-bold text-white center mb-4 w-full">AB-</div>
+                <div class="pill-badge flash-badge"
+                  style="position:absolute; right:10px;top:10px; background:rgba(239,68,68,0.2);color:var(--red);border:1px solid var(--red);">
+                  CRITICAL LOW</div>
+              </div>
+              <div class="text-18 font-bold text-red center" id="donors-ab-minus">2,847</div>
+              <div class="text-10 text-muted center mb-4">Registered donors</div>
+              <div class="status-bar-bg">
+                <div style="width: 10%; background: var(--green);"></div>
+                <div style="width: 20%; background: var(--amber);"></div>
+                <div style="width: 70%; background: var(--red);"></div>
+              </div>
+              <button class="btn-primary-red w-full mt-4" style="height:36px;font-size:12px;">🔔 Emergency
+                Alert</button>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="action-buttons-row">
+          <div class="action-btn-large ab-red nav-target" data-target="screen-post-req">
+            <div class="text-18 font-bold text-white">🩸 Post Blood Requirement</div>
+            <div class="text-11 text-muted">Request donors urgently</div>
+          </div>
+
+          <div class="action-btn-large ab-saffron nav-target" data-target="screen-mass-notify">
+            <div class="text-18 font-bold text-white">🔔 Send Mass Notification</div>
+            <div class="text-11 text-muted">Alert all eligible donors</div>
+          </div>
+
+          <div class="action-btn-large ab-blue nav-target" data-target="screen-database">
+            <div class="text-18 font-bold text-white">📊 View Donor Database</div>
+            <div class="text-11 text-muted">Full citizen blood data</div>
+          </div>
+
+          <div class="action-btn-large ab-green nav-target" data-target="screen-analytics">
+            <div class="text-18 font-bold text-white">📋 Generate Report</div>
+            <div class="text-11 text-muted">Monthly donation report</div>
+          </div>
+        </div>
+
+        <div class="feed-container">
+          <div class="text-14 font-bold text-white mb-4">RECENT ACTIVITY</div>
+
+          <div class="feed-row">
+            <div class="text-18">🩸</div>
+            <div class="flex-1">
+              <div class="text-12 text-white">B+ match found — Rahul S. confirmed donation · Ward 47</div>
+            </div>
+            <div class="text-10 text-muted">5 min ago</div>
+          </div>
+
+          <div class="feed-row">
+            <div class="text-18">🔔</div>
+            <div class="flex-1">
+              <div class="text-12 text-white">234 B+ donors notified for Emergency Surgery</div>
+            </div>
+            <div class="text-10 text-muted">8 min ago</div>
+          </div>
+
+          <div class="feed-row">
+            <div class="text-18">✅</div>
+            <div class="flex-1">
+              <div class="text-12 text-white">O+ donation received — 2 units · ICU</div>
+            </div>
+            <div class="text-10 text-muted">12 min ago</div>
+          </div>
+
+          <div class="feed-row">
+            <div class="text-18">⚠️</div>
+            <div class="flex-1">
+              <div class="text-12 text-red">AB- stock critically low — Auto-alert sent to 2,847 donors</div>
+            </div>
+            <div class="text-10 text-muted">18 min ago</div>
+          </div>
+
+          <div class="feed-row">
+            <div class="text-18">🆕</div>
+            <div class="flex-1">
+              <div class="text-12 text-blue">47 new B+ donors registered today</div>
+            </div>
+            <div class="text-10 text-muted">32 min ago</div>
+          </div>
+
+          <div class="feed-row">
+            <div class="text-18">✅</div>
+            <div class="flex-1">
+              <div class="text-12 text-white">Blood requirement fulfilled — 3 units B+ · Surgery</div>
+            </div>
+            <div class="text-10 text-muted">1 hr ago</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: CITIZEN DATABASE -->
+      <section id="screen-database" class="screen">
+        <div class="flex items-center justify-between mb-6">
+          <div class="header-back nav-target" data-target="screen-dashboard">← Citizen Blood Donor Database</div>
+          <button class="btn-outline-saffron">Export CSV</button>
+        </div>
+        <div class="text-12 text-muted mb-6">2,84,719 registered donors — Delhi NCR</div>
+
+        <div class="input-group mb-4">
+          <span class="icon">🔍</span>
+          <input type="text" placeholder="Search by name, ward, citizen ID...">
+        </div>
+
+        <div class="filter-bar mb-4">
+          <select class="filter-select">
+            <option>Blood Group: All</option>
+          </select>
+          <select class="filter-select">
+            <option>Ward: All Wards</option>
+          </select>
+          <select class="filter-select">
+            <option>Status: All</option>
+          </select>
+          <select class="filter-select">
+            <option>Eligibility: All</option>
+          </select>
+          <select class="filter-select">
+            <option>Donor Status: All</option>
+          </select>
+        </div>
+
+        <div class="filter-bar mb-6 multi-pill-selector">
+          <div class="filter-pill active">All</div>
+          <div class="filter-pill">A+</div>
+          <div class="filter-pill">A-</div>
+          <div class="filter-pill">B+</div>
+          <div class="filter-pill">B-</div>
+          <div class="filter-pill">O+</div>
+          <div class="filter-pill">O-</div>
+          <div class="filter-pill">AB+</div>
+          <div class="filter-pill">AB-</div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Citizen ID</th>
+                <th>Name</th>
+                <th>Blood Group</th>
+                <th>Ward</th>
+                <th>Last Donated</th>
+                <th>Eligibility</th>
+                <th>Donor Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>US-CIT-2026-047821</td>
+                <td class="font-bold text-white">Rahul S.</td>
+                <td><span class="blood-pill bp-b-plus">🩸 B+</span></td>
+                <td>Ward 47</td>
+                <td>15 Jan 2026 (95 days)</td>
+                <td><span class="text-green font-bold">✅ ELIGIBLE</span></td>
+                <td><span class="text-green">●</span> Active</td>
+                <td><button class="btn-outline-saffron">Notify</button></td>
+              </tr>
+              <tr>
+                <td>US-CIT-2026-047822</td>
+                <td class="font-bold text-white">Priya M.</td>
+                <td><span class="blood-pill bp-b-plus">🩸 B+</span></td>
+                <td>Ward 46</td>
+                <td>20 Dec 2025 (120 days)</td>
+                <td><span class="text-green font-bold">✅ ELIGIBLE</span></td>
+                <td><span class="text-green">●</span> Active</td>
+                <td><button class="btn-outline-saffron">Notify</button></td>
+              </tr>
+              <tr>
+                <td>US-CIT-2026-047823</td>
+                <td class="font-bold text-white">Amit K.</td>
+                <td><span class="blood-pill bp-o-plus">🩸 O+</span></td>
+                <td>Ward 47</td>
+                <td>10 Mar 2026 (25 days)</td>
+                <td><span class="text-amber font-bold">⏳ NOT YET</span></td>
+                <td><span class="text-green">●</span> Active</td>
+                <td><button class="btn-outline-saffron"
+                    style="border-color:var(--muted);color:var(--muted)">Schedule</button></td>
+              </tr>
+              <tr>
+                <td>US-CIT-2026-047824</td>
+                <td class="font-bold text-white">Sunita R.</td>
+                <td><span class="blood-pill bp-ab-minus">🩸 AB-</span></td>
+                <td>Ward 48</td>
+                <td>Never donated</td>
+                <td><span class="text-green font-bold">✅ ELIGIBLE</span></td>
+                <td><span class="text-green">●</span> Active</td>
+                <td><button class="btn-outline-saffron">Notify</button></td>
+              </tr>
+              <tr>
+                <td>US-CIT-2026-047825</td>
+                <td class="font-bold text-white">Vikram S.</td>
+                <td><span class="blood-pill bp-a-plus">🩸 A+</span></td>
+                <td>Ward 47</td>
+                <td>5 Feb 2026 (60 days)</td>
+                <td><span class="text-amber font-bold">⏳ NOT YET</span></td>
+                <td><span class="text-green">●</span> Active</td>
+                <td><button class="btn-outline-saffron"
+                    style="border-color:var(--muted);color:var(--muted)">Schedule</button></td>
+              </tr>
+              <tr>
+                <td>US-CIT-2026-047826</td>
+                <td class="font-bold text-white">Kavya P.</td>
+                <td><span class="blood-pill bp-o-minus">🩸 O-</span></td>
+                <td>Ward 52</td>
+                <td>1 Jan 2026 (90 days)</td>
+                <td><span class="text-green font-bold">✅ ELIGIBLE</span></td>
+                <td><span class="text-green">●</span> Active</td>
+                <td><button class="btn-outline-saffron">Notify</button></td>
+              </tr>
+              <tr class="selected-row">
+                <td>US-CIT-2026-047827</td>
+                <td class="font-bold text-white">Rohan M.</td>
+                <td><span class="blood-pill bp-b-minus">🩸 B-</span></td>
+                <td>Ward 46</td>
+                <td>Never donated</td>
+                <td><span class="text-green font-bold">✅ ELIGIBLE</span></td>
+                <td><span class="text-muted">●</span> Inactive</td>
+                <td><button class="btn-outline-saffron">Reactivate</button></td>
+              </tr>
+              <tr>
+                <td>US-CIT-2026-047828</td>
+                <td class="font-bold text-white">Meera S.</td>
+                <td><span class="blood-pill bp-ab-plus">🩸 AB+</span></td>
+                <td>Ward 47</td>
+                <td>12 Feb 2026 (53 days)</td>
+                <td><span class="text-amber font-bold">⏳ NOT YET</span></td>
+                <td><span class="text-green">●</span> Active</td>
+                <td><button class="btn-outline-saffron"
+                    style="border-color:var(--muted);color:var(--muted)">Schedule</button></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="pagination">
+            <span class="text-12 text-muted">Showing 1-8 of 2,84,719 donors</span>
+            <div class="flex gap-2">
+              <button class="page-btn">← Prev</button>
+              <button class="page-btn active">1</button>
+              <button class="page-btn">2</button>
+              <button class="page-btn">3</button>
+              <span class="text-muted" style="margin: 0 8px;">...</span>
+              <button class="page-btn">Next →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: POST REQUIREMENT -->
+      <section id="screen-post-req" class="screen">
+        <div class="header-back nav-target mb-2" data-target="screen-dashboard">← Post Blood Requirement</div>
+        <div class="text-12 text-muted mb-6">AI will auto-notify eligible donors</div>
+
+        <div class="form-card">
+          <div class="login-field" style="margin-top:0;">
+            <label>BLOOD GROUP</label>
+            <div class="input-group">
+              <select>
+                <option>B+ CRITICAL</option>
+                <option>O- CRITICAL</option>
+                <option>A+</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex gap-4 w-full mt-4">
+            <div class="login-field w-full" style="margin-top:0;">
+              <label>UNITS REQUIRED</label>
+              <div class="input-group">
+                <input type="number" value="3">
+              </div>
+            </div>
+            <div class="login-field w-full" style="margin-top:0;">
+              <label>URGENCY</label>
+              <div class="input-group">
+                <select>
+                  <option>CRITICAL (Under 2 hrs)</option>
+                  <option>URGENT (2-6 hrs)</option>
+                  <option>ROUTINE (24 hrs)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-12 font-bold text-white mb-2 mt-6 pb-2" style="border-bottom: 1px solid var(--border);">
+            PATIENT DETAILS</div>
+
+          <div class="flex gap-4 w-full mt-4">
+            <div class="login-field w-full" style="margin-top:0;">
+              <label>1. PATIENT NAME</label>
+              <div class="input-group">
+                <input type="text" placeholder="e.g. Rahul Sharma">
+              </div>
+            </div>
+            <div class="login-field w-full" style="margin-top:0;">
+              <label>2. HOSPITAL REGISTRATION ID</label>
+              <div class="input-group">
+                <div class="login-field mt-4 w-full mb-0" style="margin-top:0;">
+                  <label>3. ATTENDANT CONTACT NUMBER</label>
+                  <div class="input-group">
+                    <span class="icon" style="color:var(--muted)">+91</span>
+                    <input type="tel" placeholder="9876543210">
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-14 font-bold text-white mt-8 mb-2">🤖 रक्त AI AUTO-MATCHING DONOR PREVIEW</div>
+              <div class="text-12 text-muted mb-4">Run the रक्त AI intelligence engine to find donors</div>
+
+              <button id="btn-run-ai" class="btn-outline-saffron w-full mb-4" style="border-style: dashed;">
+                <span class="pulse-red"
+                  style="display:inline-block;width:8px;height:8px;margin-right:8px;background:var(--saffron);"></span>
+                Initiate रक्त AI Donor Scan
+              </button>
+
+              <div id="ai-results-card" class="preview-card"
+                style="display: none; opacity: 0; transition: opacity 0.5s ease;">
+                <div class="flex justify-between items-center mb-4">
+                  <div class="text-14 text-white font-bold" id="ai-scan-status">Scanning Database...</div>
+                  <div class="text-10 text-saffron uppercase" id="ai-scan-time">0.0s</div>
+                </div>
+
+                <div class="progress-track mb-6">
+                  <div id="ai-scan-progress" class="progress-fill bg-saffron"
+                    style="width: 0%; transition: width 0.2s linear;"></div>
+                </div>
+
+                <div class="flex gap-4 justify-between mb-8 pb-4" style="border-bottom: 1px solid var(--border);">
+                  <div>
+                    <div class="text-11 text-muted">Total Matches</div>
+                    <div class="text-18 font-bold text-white" id="ai-stat-total">--</div>
+                  </div>
+                  <div>
+                    <div class="text-11 text-muted">Eligible today</div>
+                    <div class="text-18 font-bold text-green" id="ai-stat-eligible">--</div>
+                  </div>
+                  <div>
+                    <div class="text-11 text-muted">Within 5000m</div>
+                    <div class="text-18 font-bold text-saffron" id="ai-stat-nearby">--</div>
+                  </div>
+                  <div>
+                    <div class="text-11 text-muted">Will be notified</div>
+                    <div class="text-18 font-bold text-blue" id="ai-stat-notify">--</div>
+                  </div>
+                </div>
+
+                <div class="radius-map mt-4">
+                  <div class="radius-ring ring-3" id="ring-3" style="border-color: rgba(255, 255, 255, 0.05);"></div>
+                  <div class="radius-ring ring-2" id="ring-2" style="border-color: rgba(255, 255, 255, 0.05);"></div>
+                  <div class="radius-ring ring-1" id="ring-1" style="border-color: rgba(255, 255, 255, 0.05);"></div>
+                  <div class="pin-center pulse-red"></div>
+
+                  <div id="ai-donor-pins"></div>
+                </div>
+
+                <div class="flex gap-4 justify-center mt-4">
+                  <div class="flex items-center gap-2">
+                    <div style="width:10px;height:10px;background:rgba(255,107,0,0.2);border:1px solid var(--saffron)">
+                    </div><span class="text-11 text-muted" id="ai-ring1-text">Ring 1 (1000m): --</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div style="width:10px;height:10px;background:rgba(255,107,0,0.1);border:1px solid var(--saffron)">
+                    </div><span class="text-11 text-muted" id="ai-ring2-text">Ring 2 (3000m): --</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div
+                      style="width:10px;height:10px;background:rgba(255,107,0,0.05);border:1px dashed var(--saffron)">
+                    </div><span class="text-11 text-saffron font-bold" id="ai-ring3-text">Ring 3 (5000m): --</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-14 font-bold text-white mt-8 mb-4">NOTIFICATION PREVIEW</div>
+              <div class="mock-notification mb-6">
+                <span style="color:var(--red);">🩸 URGENT: Blood Needed</span><br>
+                <span class="font-bold">LNJP Hospital — Emergency</span><br><br>
+                Blood Group: <span class="font-bold text-saffron">B+</span><br>
+                Units: 3 · <span class="text-red">CRITICAL</span><br><br>
+                You are eligible to donate.<br>
+                Distance: ~1200 m from you<br><br>
+                <div class="flex gap-2 mt-2">
+                  <span
+                    style="background:var(--card);padding:4px 8px;border:1px solid var(--border);border-radius:4px;color:var(--text);">[✅
+                    Yes I'll Donate]</span>
+                  <span
+                    style="background:var(--card);padding:4px 8px;border:1px solid var(--border);border-radius:4px;color:var(--text);">[❌
+                    No]</span>
+                </div>
+              </div>
+
+              <div class="flex gap-2 items-center mb-6">
+                <span class="text-12 text-muted">Send in:</span>
+                <div class="filter-pill active" style="font-size:11px;">English ✓</div>
+                <div class="filter-pill" style="font-size:11px;">Hindi</div>
+                <div class="filter-pill" style="font-size:11px;">Urdu</div>
+              </div>
+
+              <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-2">
+                  <div class="text-18">🔔</div><span class="text-13 text-white">Push Notification</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-2">
+                  <div class="text-18">📱</div><span class="text-13 text-white">WhatsApp Message</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-2">
+                  <div class="text-18">📧</div><span class="text-13 text-white">Email Alert</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox" checked><span class="slider"></span></label>
+              </div>
+              <div class="flex justify-between items-center mb-8">
+                <div class="flex items-center gap-2">
+                  <div class="text-18">💬</div><span class="text-13 text-white">SMS</span>
+                </div>
+                <label class="toggle-switch"><input type="checkbox"><span class="slider"></span></label>
+              </div>
+
+              <button class="btn-primary-red">🚀 Post Requirement & Notify 847 Donors</button>
+      </section>
+
+      <!-- SCREEN 5: AI ANALYTICS -->
+      <section id="screen-analytics" class="screen">
+        <div class="header-back nav-target mb-2" data-target="screen-dashboard">← रक्त AI Blood Intelligence Analytics
+        </div>
+        <div class="text-12 text-muted mb-6">Real-time insights for LNJP Hospital</div>
+
+        <div class="text-14 font-bold text-white mb-4 uppercase">🤖 रक्त AI CLASSIFICATION OVERVIEW</div>
+        <div class="chart-card flex items-center justify-center relative mb-8"
+          style="background:var(--surface-2);border:none;">
+          <canvas id="donutChart"></canvas>
+          <div class="absolute"
+            style="position:absolute; top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;">
+            <div class="text-28 font-bold text-white">2,84,719</div>
+            <div class="text-11 text-muted">Total Donors</div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2 mb-8">
+          <div class="flex justify-between text-12 text-white"><span style="color:var(--green)">● O+: 67,234
+              (23.6%)</span> <span class="text-muted">largest segment</span></div>
+          <div class="flex justify-between text-12 text-white"><span style="color:var(--blue)">● A+: 42,847
+              (15.1%)</span> <span></span></div>
+          <div class="flex justify-between text-12 text-white"><span style="color:var(--saffron)">● B+: 38,921
+              (13.7%)</span> <span></span></div>
+          <div class="flex justify-between text-12 text-white"><span style="color:var(--purple)">● AB+: 18,472
+              (6.5%)</span> <span></span></div>
+          <div class="flex justify-between text-12 text-white"><span style="color:var(--blue)">● A-: 8,234 (2.9%)</span>
+            <span></span>
+          </div>
+          <div class="flex justify-between text-12 text-white"><span style="color:var(--saffron)">● B-: 6,847
+              (2.4%)</span> <span></span></div>
+          <div class="flex justify-between text-12 text-white"><span style="color:var(--red)">● O-: 4,123 (1.4%)</span>
+            <span class="text-red font-bold">⚠️ LOW</span>
+          </div>
+          <div class="flex justify-between text-12 text-white"><span style="color:var(--red)">● AB-: 2,847 (1.0%)</span>
+            <span class="text-red font-bold">⚠️ CRITICAL</span>
+          </div>
+        </div>
+
+        <div class="text-14 font-bold text-white mt-8 mb-4 uppercase">WARD-WISE DONOR DENSITY</div>
+        <div class="chart-card flex flex-col justify-center gap-4 mb-8">
+          <div class="flex items-center gap-4">
+            <div class="text-12 text-white w-20" style="width:60px;">Ward 47</div>
+            <div style="flex:1;background:var(--surface-2);height:12px;border-radius:6px;">
+              <div style="width:100%;background:var(--green);height:100%;border-radius:6px;"></div>
+            </div>
+            <div class="text-12 text-muted">8,234 ✅</div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-12 text-white w-20" style="width:60px;">Ward 46</div>
+            <div style="flex:1;background:var(--surface-2);height:12px;border-radius:6px;">
+              <div style="width:85%;background:var(--green);height:100%;border-radius:6px;"></div>
+            </div>
+            <div class="text-12 text-muted">6,847 ✅</div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-12 text-white w-20" style="width:60px;">Ward 48</div>
+            <div style="flex:1;background:var(--surface-2);height:12px;border-radius:6px;">
+              <div style="width:75%;background:var(--green);height:100%;border-radius:6px;"></div>
+            </div>
+            <div class="text-12 text-muted">5,923 ✅</div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-12 text-white w-20" style="width:60px;">Ward 52</div>
+            <div style="flex:1;background:var(--surface-2);height:12px;border-radius:6px;">
+              <div style="width:50%;background:var(--amber);height:100%;border-radius:6px;"></div>
+            </div>
+            <div class="text-12 text-muted">4,234 🟡</div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-12 text-white w-20" style="width:60px;">Ward 45</div>
+            <div style="flex:1;background:var(--surface-2);height:12px;border-radius:6px;">
+              <div style="width:30%;background:var(--red);height:100%;border-radius:6px;"></div>
+            </div>
+            <div class="text-12 text-muted">2,847 🔴</div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-12 text-white w-20" style="width:60px;">Ward 51</div>
+            <div style="flex:1;background:var(--surface-2);height:12px;border-radius:6px;">
+              <div style="width:20%;background:var(--red);height:100%;border-radius:6px;"></div>
+            </div>
+            <div class="text-12 text-muted">1,923 🔴</div>
+          </div>
+        </div>
+
+        <div class="text-14 font-bold text-white mt-8 mb-2 uppercase">🤖 AI SHORTAGE PREDICTION</div>
+        <div class="text-12 text-muted mb-4">Based on historical donation patterns</div>
+        <div class="flex flex-col gap-4 mb-8">
+          <div class="blood-card critical pb-0">
+            <div class="text-18 font-bold text-red mb-2">O- Shortage Predicted</div>
+            <div class="text-13 text-white mb-2">In next 14 days</div>
+            <div class="text-12 text-muted mb-2">Only 847 eligible donors remain</div>
+            <div class="text-12 text-muted mb-4">Recommended: Send awareness campaign to O- donors now</div>
+            <button class="btn-primary-red mb-4">Send Campaign</button>
+          </div>
+
+          <div class="blood-card"
+            style="border-top-color:var(--amber);background:rgba(245,158,11,0.05);border-color:rgba(245,158,11,0.2);">
+            <div class="text-18 font-bold text-amber mb-2">B- Stock Running Low</div>
+            <div class="text-13 text-white mb-2">Stock adequate for 21 days</div>
+            <div class="text-12 text-muted mb-4">Schedule donation drive</div>
+            <button class="btn-primary-saffron bg-amber mb-4 transition"
+              style="box-shadow:none;background:var(--amber);">Schedule Drive</button>
+          </div>
+
+          <div class="blood-card"
+            style="border-top-color:var(--green);background:rgba(29,181,16,0.05);border-color:rgba(29,181,16,0.2);">
+            <div class="text-18 font-bold text-green mb-2">O+ Well Stocked</div>
+            <div class="text-13 text-white mb-2">67,234 eligible donors</div>
+            <div class="text-12 text-muted mb-4">No immediate action needed</div>
+            <div class="text-12 text-white font-bold mb-2">✅ Status: Stable</div>
+          </div>
+        </div>
+
+        <div class="text-14 font-bold text-white mt-8 mb-4 uppercase">DONOR RESPONSE ANALYTICS</div>
+        <div class="flex gap-4 w-full mb-6">
+          <div class="form-card w-full mt-0">
+            <div class="text-11 text-muted uppercase mb-2">Average Response Time</div>
+            <div class="text-28 font-bold text-green mb-2">8.4 minutes</div>
+            <div class="text-10 text-muted">From notification to confirmation</div>
+          </div>
+          <div class="form-card w-full mt-0">
+            <div class="text-11 text-muted uppercase mb-2">Notification Success Rate</div>
+            <div class="text-28 font-bold text-saffron mb-2">73%</div>
+            <div class="text-10 text-muted">Donors who respond</div>
+          </div>
+          <div class="form-card w-full mt-0">
+            <div class="text-11 text-muted uppercase mb-2">Monthly Donations</div>
+            <div class="text-28 font-bold text-blue mb-2">847 units</div>
+            <div class="text-10 text-muted">This month via UrbanSaarthi</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <canvas id="lineChart"></canvas>
+        </div>
+
+      </section>
+
+      <!-- SCREEN 6: MASS NOTIFICATION -->
+      <section id="screen-mass-notify" class="screen">
+        <div class="header-back nav-target mb-6" data-target="screen-dashboard">← Send Mass Notification</div>
+
+        <div class="text-14 font-bold text-white mb-4 uppercase">SELECT TARGET DONORS</div>
+        <div class="form-card mt-0 mb-6">
+          <div class="text-12 font-bold text-white mb-4">Step 1: Blood Group</div>
+          <div class="multi-pill-selector mb-2">
+            <div class="filter-pill">A+</div>
+            <div class="filter-pill">A-</div>
+            <div class="filter-pill active">B+ ✓</div>
+            <div class="filter-pill">B-</div>
+            <div class="filter-pill">O+</div>
+            <div class="filter-pill active">O- ✓</div>
+            <div class="filter-pill">AB+</div>
+            <div class="filter-pill">AB-</div>
+          </div>
+          <div class="text-11 text-saffron mb-6">2 blood groups selected</div>
+
+          <div class="text-12 font-bold text-white mb-4 pt-4" style="border-top:1px solid var(--border);">Step 2:
+            Eligibility Filter</div>
+          <div class="radio-group mb-6">
+            <label class="radio-label"><input type="radio" name="eligibility" checked> All registered donors</label>
+            <label class="radio-label"><input type="radio" name="eligibility"> Only eligible today (>90 days)</label>
+            <label class="radio-label"><input type="radio" name="eligibility"> Never donated before</label>
+            <label class="radio-label"><input type="radio" name="eligibility"> Inactive donors (re-engage)</label>
+          </div>
+
+          <div class="text-12 font-bold text-white mb-4 pt-4" style="border-top:1px solid var(--border);">Step 3:
+            Location</div>
+          <div class="radio-group">
+            <label class="radio-label"><input type="radio" name="location" checked> Ward 47 only</label>
+            <label class="radio-label"><input type="radio" name="location"> Ward 47 + nearby wards</label>
+            <label class="radio-label"><input type="radio" name="location"> South Delhi zone</label>
+            <label class="radio-label"><input type="radio" name="location"> All Delhi (citywide)</label>
+          </div>
+        </div>
+
+        <div class="form-card flex flex-col items-center justify-center center mb-8">
+          <div class="text-12 text-muted mb-2">You will notify:</div>
+          <div class="text-48 font-bold text-saffron mb-2">12,847</div>
+          <div class="text-14 text-white">eligible donors</div>
+        </div>
+
+        <div class="text-14 font-bold text-white mb-4 uppercase">COMPOSE MESSAGE</div>
+        <div class="form-card mt-0 mb-6">
+          <div class="filter-bar mb-6 multi-pill-selector">
+            <div class="filter-pill active">Blood Request</div>
+            <div class="filter-pill">Awareness</div>
+            <div class="filter-pill">Donation Drive</div>
+            <div class="filter-pill">Custom</div>
+          </div>
+
+          <div class="mock-notification">
+            <div><span class="text-muted">Subject:</span> Urgent Blood Requirement — LNJP Hospital</div>
+            <hr style="border-color:var(--border);margin:12px 0;">
+            <div>🩸 Dear UrbanSaarthi Donor,<br><br>LNJP Hospital urgently needs [B+ / O-] blood donors.<br><br>You are
+              eligible to donate today.<br><br>📍 LNJP Hospital Blood Bank<br>⏰ Please respond within 2 hours<br><br>Tap
+              to confirm your donation →</div>
+          </div>
+        </div>
+
+        <div class="text-14 font-bold text-white mb-4 uppercase">SCHEDULE OPTIONS</div>
+        <div class="form-card mt-0 mb-8">
+          <div class="radio-group">
+            <label class="radio-label"><input type="radio" name="schedule" checked> Send immediately</label>
+            <label class="radio-label"><input type="radio" name="schedule"> Schedule for: [Date] [Time]</label>
+          </div>
+        </div>
+
+        <button class="btn-primary-saffron" id="btn-fire-notification">🚀 Send to 12,847 Donors</button>
+        <div class="text-10 text-muted center mt-2">Estimated delivery: &lt; 30 seconds</div>
+
+        <!-- Success State hidden by default -->
+        <div id="success-state" style="display:none;" class="form-card mt-8 center flex-col items-center">
+          <div class="text-48 mb-4">✅</div>
+          <div class="text-20 font-bold text-white mb-2">Notifications Sent Successfully!</div>
+          <div class="text-13 text-muted mb-4">12,847 donors notified</div>
+          <div class="text-11 text-muted mb-6">Average delivery time: 4 seconds</div>
+
+          <div class="text-12 text-saffron font-bold mb-4 pulse-red bg-transparent"
+            style="box-shadow:none;width:auto;height:auto;animation:none;">Responses coming in... <span
+              class="pulse-red"></span></div>
+
+          <div class="flex gap-4 w-full">
+            <div style="flex:1;background:var(--surface-2);padding:12px;border-radius:8px;">
+              <div class="text-10 text-muted uppercase">Confirmed</div>
+              <div class="text-18 font-bold text-green" id="conf-counter">247</div>
+            </div>
+            <div style="flex:1;background:var(--surface-2);padding:12px;border-radius:8px;">
+              <div class="text-10 text-muted uppercase">Pending</div>
+              <div class="text-18 font-bold text-amber">12,600</div>
+            </div>
+            <div style="flex:1;background:var(--surface-2);padding:12px;border-radius:8px;">
+              <div class="text-10 text-muted uppercase">Declined</div>
+              <div class="text-18 font-bold text-red">23</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- SCREEN 7: LIVE TRACKER -->
+      <section id="screen-tracker" class="screen">
+        <div class="header-back nav-target mb-2 flex items-center gap-2" data-target="screen-dashboard">← Live Donation
+          Tracker <span class="pulse-red ml-2"></span></div>
+        <div class="text-12 text-muted mb-6">3 Active Requests</div>
+
+        <div class="form-card mt-0 mb-4" style="border-left: 4px solid var(--saffron);">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <div class="text-14 font-bold text-white mb-2">🩸 B+ Required — Emergency Surgery</div>
+              <div class="text-11 text-muted">Posted: 18 min ago</div>
+            </div>
+            <div class="pill-badge"
+              style="background:rgba(239,68,68,0.1);color:var(--red);border:1px solid rgba(239,68,68,0.3);">CRITICAL
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-12 text-white font-bold">2 of 3 units confirmed ✅</span>
+          </div>
+          <div class="progress-track mb-6">
+            <div class="progress-fill bg-saffron" style="width: 66%;"></div>
+          </div>
+
+          <div class="mb-4">
+            <div class="mini-list-item">✅ Rahul S. — ETA 4 min — Ward 47</div>
+            <div class="mini-list-item">✅ Priya M. — ETA 12 min — Ward 46</div>
+            <div class="mini-list-item text-muted">⏳ Amit K. — Pending — Ward 47</div>
+          </div>
+
+          <div class="flex justify-between items-center mt-6 pt-4" style="border-top:1px solid var(--border);">
+            <div class="text-12 text-red font-bold">1 more donor needed</div>
+            <button class="btn-primary-red" style="width:auto;height:36px;font-size:12px;padding:0 16px;">Notify More
+              Donors</button>
+          </div>
+        </div>
+
+        <div class="form-card mt-0 mb-4" style="border-left: 4px solid var(--green);">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <div class="text-14 font-bold text-white mb-2">🩸 O+ Required — ICU</div>
+              <div class="text-11 text-muted">Completed in 34 minutes</div>
+            </div>
+            <div class="pill-badge"
+              style="background:rgba(29,181,16,0.1);color:var(--green);border:1px solid rgba(29,181,16,0.3);">✅
+              FULFILLED</div>
+          </div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-12 text-green font-bold">3 of 3 units received</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill bg-green" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <div class="form-card mt-0 mb-8"
+          style="background:rgba(245,158,11,0.05);border-color:rgba(245,158,11,0.2);border-left:4px solid var(--amber);">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <div class="text-14 font-bold text-white mb-2">🩸 AB- Required — Maternity</div>
+              <div class="text-11 text-muted">847 donors notified — awaiting response</div>
+            </div>
+            <div class="pill-badge"
+              style="background:rgba(245,158,11,0.1);color:var(--amber);border:1px solid rgba(245,158,11,0.3);">URGENT
+            </div>
+          </div>
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-12 text-white font-bold">0 of 2 units confirmed</span>
+          </div>
+          <div class="progress-track mb-6">
+            <div class="progress-fill bg-red" style="width: 5%;"></div>
+          </div>
+          <button class="btn-outline-saffron w-full mt-2 text-amber border-amber"
+            style="background:transparent;border-color:var(--amber);color:var(--amber);">Expand Notification
+            Radius</button>
+        </div>
+
+        <div class="text-14 font-bold text-white mt-8 mb-4 uppercase">TODAY'S DONATIONS</div>
+        <div class="table-container mt-0 mb-8">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Donor</th>
+                <th>Blood Group</th>
+                <th>Units</th>
+                <th>Department</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-muted">10:34 AM</td>
+                <td class="font-bold text-white">Rahul S.</td>
+                <td><span class="blood-pill bp-b-plus">B+</span></td>
+                <td>1 unit</td>
+                <td>Emergency</td>
+                <td class="text-green font-bold">✅ Received</td>
+              </tr>
+              <tr>
+                <td class="text-muted">10:28 AM</td>
+                <td class="font-bold text-white">Priya M.</td>
+                <td><span class="blood-pill bp-o-plus">O+</span></td>
+                <td>1 unit</td>
+                <td>ICU</td>
+                <td class="text-green font-bold">✅ Received</td>
+              </tr>
+              <tr>
+                <td class="text-muted">10:15 AM</td>
+                <td class="font-bold text-white">Amit K.</td>
+                <td><span class="blood-pill bp-b-plus">B+</span></td>
+                <td>1 unit</td>
+                <td>Surgery</td>
+                <td class="text-green font-bold">✅ Received</td>
+              </tr>
+              <tr>
+                <td class="text-muted">09:47 AM</td>
+                <td class="font-bold text-white">Sunita R.</td>
+                <td><span class="blood-pill bp-ab-minus text-white">AB-</span></td>
+                <td>1 unit</td>
+                <td>Maternity</td>
+                <td class="text-amber font-bold">⏳ En route</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- Rakt AI Chatbot Widget -->
+  <div class="rakt-ai-widget" id="rakt-ai-widget">
+    <div class="rakt-ai-header" id="rakt-ai-toggle">
+      <span style="font-size:16px;">🩸</span> रक्त
+      <span id="rakt-badge" class="notification-badge" style="position:static; display:none; margin-left:auto;">1</span>
+    </div>
+    <div class="rakt-ai-body" id="rakt-ai-body" style="display:none;">
+      <div class="rakt-msg-container" id="rakt-msg-container">
+        <div class="text-10 text-muted center mb-2">Today</div>
+      </div>
+      <div class="rakt-input-area">
+        <input type="text" id="rakt-chat-input" placeholder="Message रक्त...">
+        <button id="btn-rakt-send" class="btn-primary-saffron"
+          style="height:32px;width:32px;border-radius:16px;padding:0;min-width:32px;background:var(--red);">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

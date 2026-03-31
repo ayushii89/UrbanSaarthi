@@ -1,0 +1,26 @@
+# Node modules
+node_modules/
+
+# Build folder
+dist/
+
+# Local archive folder (keeps GitHub clean)
+_archive/
+
+# Env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
