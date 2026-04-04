@@ -104,7 +104,7 @@ npm install
 npm run dev
 ```
 
-The app will be available at `http://localhost:5173` and the production deployment can be visited at [urbansaarthi-a2684.web.app](https://urbansaarthi-a2684.web.app/).
+ The production deployment can be visited at [urbansaarthi-a2684.web.app](https://urbansaarthi-a2684.web.app/).
 
 ### Deployment
 
