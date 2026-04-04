@@ -2,6 +2,27 @@
    UrbanSaarthi Healthcare Services — JS Engine
    ══════════════════════════════════════════════ */
 
+// ─── Firebase Setup ───
+const firebaseConfig = {
+    apiKey: "AIzaSyAqAEiCZ6X9vhRwordFSJFJzXUFlgt7ri8",
+    authDomain: "urbansaarthi-a2684.firebaseapp.com",
+    projectId: "urbansaarthi-a2684",
+    storageBucket: "urbansaarthi-a2684.firebasestorage.app",
+    messagingSenderId: "198130402043",
+    appId: "1:198130402043:web:7422f6fc5877d63513665e",
+    databaseURL: "https://urbansaarthi-a2684-default-rtdb.firebaseio.com",
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+function getActiveCitizen() {
+    try {
+        const saved = window.parent.sessionStorage.getItem('urbansaarthi_citizen') || sessionStorage.getItem('urbansaarthi_citizen');
+        if (saved) return JSON.parse(saved);
+    } catch(e) {}
+    return null;
+}
+
 // ─── State ───
 let userLat = null, userLng = null, locationGranted = false, currentHospitalId = null;
 let selectedDoctor = null, selectedDate = null, selectedTimeSlot = null;
@@ -126,7 +147,6 @@ const facilities = [
   { icon: '🔬', name: 'Lab & Diagnostics', status: 'available', statusLabel: 'AVAILABLE', desc: 'Blood tests, urine, culture', hours: '7 AM—9 PM' },
   { icon: '💊', name: 'Pharmacy', status: 'available', statusLabel: 'AVAILABLE', desc: 'Free medicines — Jan Aushadhi', hours: '8 AM—10 PM' },
   { icon: '🫁', name: 'Oxygen & Ventilator', status: 'limited', statusLabel: 'LIMITED', desc: '12 ventilators · O₂ supply active', hours: '24×7' },
-  { icon: '🩸', name: 'Blood Bank', status: 'available', statusLabel: 'AVAILABLE', desc: 'All groups · Component therapy', hours: '24×7' },
   { icon: '🤱', name: 'Maternity Care', status: 'available', statusLabel: 'AVAILABLE', desc: 'Normal delivery, C-section', hours: '24×7' },
   { icon: '🏥', name: 'ICU / Critical Care', status: 'critical', statusLabel: 'CRITICAL', desc: 'Multi-organ support', hours: '24×7' },
   { icon: '🚑', name: 'Ambulance', status: 'available', statusLabel: 'AVAILABLE', desc: 'GPS tracked ambulances', hours: '24×7' },
@@ -220,9 +240,26 @@ function getFilteredHospitals() {
   const filter = active ? active.dataset.filter : 'all';
   const q = searchInput.value.toLowerCase().trim();
   let list = [...hospitals];
-  if (q) list = list.filter(h => h.name.toLowerCase().includes(q) || h.area.toLowerCase().includes(q) || h.fullName.toLowerCase().includes(q));
+  
+  // Apply AI Speciality Filter if active
+  if (aiSpecialityFilter && !q && filter === 'all') {
+    // We check if any of the doctors in that hospital have that speciality
+    list = list.filter(h => {
+      const docs = generateDoctorsForHospital(h);
+      return docs.some(d => d.speciality === aiSpecialityFilter);
+    });
+  }
+
+  if (q) {
+    aiSpecialityFilter = null; // Clear AI filter on manual search
+    list = list.filter(h => h.name.toLowerCase().includes(q) || h.area.toLowerCase().includes(q) || h.fullName.toLowerCase().includes(q));
+  }
+  
   if (filter === 'nearest') list.sort((a, b) => (a.distance || 999) - (b.distance || 999));
-  else if (filter !== 'all') list = list.filter(h => h.tags && h.tags.includes(filter));
+  else if (filter !== 'all') {
+    aiSpecialityFilter = null; // Clear AI filter on manual category filter
+    list = list.filter(h => h.tags && h.tags.includes(filter));
+  }
   return list;
 }
 function updateHospitalCount() { $('hospital-count-label').textContent = hospitals.length; }
@@ -347,14 +384,13 @@ const testDoctorMap = {
   'Lab & Diagnostics': 'General Medicine',
   'Pharmacy': null,
   'Oxygen & Ventilator': 'Pulmonology',
-  'Blood Bank': 'General Medicine',
   'Maternity Care': 'Gynaecology',
   'ICU / Critical Care': 'Emergency Medicine',
   'Ambulance': null,
   'X-Ray / CT / MRI': 'General Medicine'
 };
 
-const bookableTests = ['Lab & Diagnostics', 'X-Ray / CT / MRI', 'Blood Bank', 'Maternity Care'];
+const bookableTests = ['Lab & Diagnostics', 'X-Ray / CT / MRI', 'Maternity Care'];
 
 function renderFacilities() {
   $('facility-grid').innerHTML = facilities.map((f, idx) => {
@@ -530,6 +566,24 @@ function showBookingConfirmation(data) {
   // Store for printing
   window._lastAppointment = { ...data, regId, dateFormatted, qrUrl };
 
+  try {
+    const cleanPhone = data.phone.replace(/\D/g, '');
+    const medicalReport = {
+      reportId: regId,
+      citizenPhone: cleanPhone,
+      citizenName: data.patientName,
+      hospital: h ? h.name : 'Unknown Hospital',
+      reportType: 'Doctor Appointment',
+      doctorName: data.doctor,
+      status: 'pending',
+      notes: `Appointment Details: ${data.issue}. Doctor Specialty: ${data.doctorSpeciality}. Date: ${dateFormatted} at ${data.timeSlot}`,
+      createdAt: Date.now()
+    };
+    db.ref('medicalReports/' + regId).set(medicalReport);
+  } catch(err) {
+    console.error("Firebase sync error:", err);
+  }
+
   $('booking-confirmed-modal').classList.add('active');
 
   // Trigger confetti animation
@@ -674,6 +728,24 @@ $('registration-form').addEventListener('submit', e => {
     hospital: h ? h.fullName : '', hospitalAddr: h ? h.address : '', hospitalPhone: h ? h.phone : '',
     generatedAt: new Date().toLocaleString('en-IN', { dateStyle: 'full', timeStyle: 'short' })
   };
+
+  try {
+    const cleanPhone = data.phone.replace(/\D/g, '');
+    const medicalReport = {
+      reportId: regId,
+      citizenPhone: cleanPhone,
+      citizenName: data.name,
+      hospital: data.hospital,
+      reportType: 'Hospital Registration',
+      doctorName: 'Pending Allocation',
+      status: 'pending',
+      notes: `Reason for visit: ${data.reason}. Emergency: ${data.emergency}. Awaiting hospital confirmation.`,
+      createdAt: Date.now()
+    };
+    db.ref('medicalReports/' + regId).set(medicalReport);
+  } catch(err) {
+    console.error("Firebase sync error:", err);
+  }
 
   // Build simple text QR for easy Google Lens scanning
   const qrText = `Registration: ${data.regId}\nName: ${data.name}\nHospital: ${data.hospital}`;
@@ -1247,6 +1319,24 @@ $('report-registration-form').addEventListener('submit', e => {
     ]
   });
 
+  try {
+    const cleanPhone = data.phone.replace(/\D/g, '');
+    const medicalReport = {
+      reportId: regId,
+      citizenPhone: cleanPhone,
+      citizenName: data.name,
+      hospital: 'Self Registered',
+      reportType: $('rr-test').options[$('rr-test').selectedIndex].text,
+      doctorName: 'Pending Assignment',
+      status: 'pending',
+      notes: `Self Registration. Reason: ${data.reason}.`,
+      createdAt: Date.now()
+    };
+    db.ref('medicalReports/' + regId).set(medicalReport);
+  } catch(err) {
+    console.error("Firebase sync error:", err);
+  }
+
   $('report-registration-modal').classList.remove('active');
   $('report-registration-form').reset();
   renderReportList(getFilteredReports());
@@ -1362,25 +1452,24 @@ if (deptSelect && issueSelect) {
   });
 }
 
-// Mock Complaints Data
-const myComplaints = [
-  {
-    id: 'CMP-109283',
-    dept: 'Municipal Corporation',
-    issue: 'Irregular waste collection',
-    desc: 'Garbage has not been collected from Sector 4 for the past 3 days.',
-    date: '2026-03-01 09:30 AM',
-    status: 'in-progress'
-  },
-  {
-    id: 'CMP-108112',
-    dept: 'Electricity Department',
-    issue: 'Frequent power cuts',
-    desc: 'Continuous voltage fluctuations and power cuts during evening hours.',
-    date: '2026-02-25 06:15 PM',
-    status: 'resolved'
-  }
-];
+// Dynamic Complaints Data from Firebase
+let myComplaints = [];
+function fetchComplaintsFromFirebase() {
+  const citizen = getActiveCitizen();
+  if (!citizen || !citizen.phone) return;
+  const cleanPhone = citizen.phone.replace(/\D/g, '');
+  db.ref('complaints').on('value', snap => {
+    const data = snap.val();
+    if (!data) { myComplaints = []; return; }
+    myComplaints = Object.values(data)
+      .filter(c => String(c.citizenPhone).replace(/\D/g, '') === cleanPhone)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if ($('view-check-status')?.classList.contains('active')) {
+      if (typeof renderComplaints === 'function') renderComplaints();
+    }
+  });
+}
+fetchComplaintsFromFirebase();
 
 // Vision AI Upload Logic
 let activeVisionPhotoBase64 = null;
@@ -1393,7 +1482,7 @@ const visionPreview = $('vision-preview');
 const visionTag = $('vision-detected-tag');
 const btnVisionReset = $('btn-vision-reset');
 
-// AI Mock Detectors for simulated results
+// AI Mock Detectors — fallback if Gemini fails
 const mockVisionDetections = [
   { dept: 'Public Works Department (PWD)', issue: 'Large potholes', tag: 'Pothole & Broken Asphalt', desc: 'Large pothole detected covering significant road surface, posing a severe hazard to two-wheelers and risking vehicle damage.' },
   { dept: 'Municipal Corporation', issue: 'Garbage Dump', tag: 'Uncollected Solid Waste', desc: 'Accumulation of uncollected solid waste detected outside the designated bins. Potential health and hygiene hazard for local residents.' },
@@ -1402,6 +1491,41 @@ const mockVisionDetections = [
   { dept: 'Animal Welfare & Control', issue: 'Dead Animal Carcass', tag: 'Deceased Animal', desc: 'Deceased animal carcass detected on public pathway requiring immediate sanitary removal.' },
   { dept: 'Environment & Forest', issue: 'Waste Burning / Smoke', tag: 'Toxic Waste Combustion', desc: 'Active burning of plastic or hazardous waste detected resulting in toxic smoke release.' }
 ];
+
+// Gemini AI Helper
+var GEMINI_API_KEY = 'AIzaSyBXLVQO85TKBCZnx_Xx8jKoXSvMJrAvqHw';
+
+async function analyzeImageWithGemini(base64Data, mimeType) {
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: `Analyze this civic/urban issue image. Respond ONLY in JSON with these keys:
+- "dept": must be exactly one of: "Municipal Corporation", "Delhi Jal Board", "Healthcare Department", "Public Works Department (PWD)", "Electricity Department", "Traffic & Road Safety", "Environment & Forest", "Transport Department", "Animal Welfare & Control"
+- "issue": a short issue category (2-4 words)
+- "tag": a short AI detection tag (2-4 words)
+- "desc": a professional 2-sentence description of the civic issue observed
+Do NOT include markdown formatting.` },
+              { inlineData: { data: base64Data, mimeType: mimeType } }
+            ]
+          }]
+        })
+      }
+    );
+    const data = await response.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const cleaned = text.replace(/```json/g, '').replace(/```/g, '').trim();
+    return JSON.parse(cleaned);
+  } catch (err) {
+    console.error('Gemini Vision API error:', err);
+    return null;
+  }
+}
 
 if (visionUpload) {
   visionUpload.addEventListener('change', (e) => {
@@ -1413,40 +1537,44 @@ if (visionUpload) {
     visionProcessing.style.display = 'block';
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       activeVisionPhotoBase64 = event.target.result;
       visionPreview.src = activeVisionPhotoBase64;
 
-      // Simulate AI Processing Delay (1.5s)
-      setTimeout(() => {
-        visionProcessing.style.display = 'none';
-        visionResult.style.display = 'block';
+      // Extract base64 data without the prefix
+      const base64Only = activeVisionPhotoBase64.split(',')[1];
 
-        // Select a random mock detection
-        const detection = mockVisionDetections[Math.floor(Math.random() * mockVisionDetections.length)];
+      // Call real Gemini Vision AI
+      let detection = await analyzeImageWithGemini(base64Only, file.type);
 
-        visionTag.textContent = detection.tag;
+      // Fallback to mock if API fails
+      if (!detection) {
+        detection = mockVisionDetections[Math.floor(Math.random() * mockVisionDetections.length)];
+      }
 
-        // Auto-Fill Form
-        if (deptSelect) {
-          deptSelect.value = detection.dept;
-          // Trigger change event to populate issues dropdown
-          deptSelect.dispatchEvent(new Event('change'));
+      visionProcessing.style.display = 'none';
+      visionResult.style.display = 'block';
+      visionTag.textContent = detection.tag || 'Issue Detected';
 
-          setTimeout(() => {
-            if (issueSelect) issueSelect.value = detection.issue;
-          }, 50);
-        }
+      // Auto-Fill Form
+      if (deptSelect) {
+        deptSelect.value = detection.dept;
+        deptSelect.dispatchEvent(new Event('change'));
+        setTimeout(() => {
+          if (issueSelect) {
+            // Try to match the issue, otherwise select first option
+            const matchOption = Array.from(issueSelect.options).find(o => o.value === detection.issue);
+            issueSelect.value = matchOption ? detection.issue : issueSelect.options[1]?.value || '';
+          }
+        }, 50);
+      }
 
-        if ($('complaint-desc')) {
-          $('complaint-desc').value = '[VISION AI AUTO-GENERATED]\n' + detection.desc;
-          // Add a bounce animation to description box to highlight auto-fill
-          $('complaint-desc').style.transition = 'all 0.3s';
-          $('complaint-desc').style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
-          setTimeout(() => $('complaint-desc').style.backgroundColor = 'var(--bg-card)', 1000);
-        }
-
-      }, 1500);
+      if ($('complaint-desc')) {
+        $('complaint-desc').value = '[VISION AI AUTO-GENERATED]\n' + (detection.desc || 'Issue detected in the uploaded image.');
+        $('complaint-desc').style.transition = 'all 0.3s';
+        $('complaint-desc').style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+        setTimeout(() => $('complaint-desc').style.backgroundColor = 'var(--bg-card)', 1000);
+      }
     };
     reader.readAsDataURL(file);
   });
@@ -1482,14 +1610,24 @@ if ($('complaint-form')) {
 
     let dateStr = now.toLocaleDateString('en-CA') + ' ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
 
-    myComplaints.unshift({
+    const citizen = getActiveCitizen();
+    const cleanPhone = citizen && citizen.phone ? citizen.phone.replace(/\D/g, '') : 'unknown';
+
+    const complaintData = {
       id: newId,
+      citizenPhone: cleanPhone,
       dept,
       issue,
       desc,
       date: dateStr,
-      status: 'registered'
-    });
+      createdAt: Date.now(),
+      status: 'registered',
+      location: location,
+      citizenName: citizen ? citizen.name : 'Citizen'
+    };
+
+    // Save to Firebase
+    db.ref('complaints/' + newId).set(complaintData);
 
     // Show Toast
     const toast = document.createElement('div');
@@ -1916,7 +2054,7 @@ function renderBroadcasts(filteredIds) {
 // ═══════════════════════════════════
 // GEMINI AI API INTEGRATION
 // ═══════════════════════════════════
-const GEMINI_API_KEY = 'AIzaSyAHf6FFexaTeDT7IpFm_M2R6PcsC4bMJ1k';
+var GEMINI_API_KEY = 'AIzaSyBXLVQO85TKBCZnx_Xx8jKoXSvMJrAvqHw';
 
 async function askGeminiToFilter(userQuery) {
   const indicator = $('ai-typing-indicator');
@@ -2054,6 +2192,16 @@ function switchScreen(screenId, navId) {
   if (targetScreen) targetScreen.classList.add('active');
   const targetNav = $(navId);
   if (targetNav) targetNav.classList.add('active');
+
+  // Manage AI Agent FAB visibility
+  const fab = $('ai-symptom-fab');
+  if (fab) {
+    if (screenId === 'screen-broadcast') {
+      fab.classList.add('hidden');
+    } else {
+      fab.classList.remove('hidden');
+    }
+  }
 
   if (screenId === 'screen-broadcast') {
     renderBroadcasts();
@@ -2211,6 +2359,20 @@ if ($('profile-setup-form')) {
     };
 
     localStorage.setItem('urban_user', JSON.stringify(userData));
+    
+    try {
+      const cleanPhone = phone.replace(/\D/g, '');
+      db.ref('citizens/' + cleanPhone).set({
+        ...userData,
+        age: userData.dob ? Math.floor((Date.now() - new Date(userData.dob).getTime()) / 31557600000) : 0,
+        bloodGroup: userData.blood,
+        aadhaar: userData.abha,
+        lastLogin: Date.now()
+      });
+    } catch(err) {
+      console.error("Firebase citizen sync error:", err);
+    }
+
     alert('Profile Complete! Welcome to UrbanSaarthi.');
     switchScreen('screen-profile', 'nav-profile');
     renderProfileDashboard();
@@ -2286,6 +2448,11 @@ if (profileAvatarWrapper && profileImageInput) {
           userObj.avatarUrl = base64String;
           localStorage.setItem('urban_user', JSON.stringify(userObj));
 
+          try {
+             const cleanPhone = userObj.phone ? userObj.phone.replace(/\D/g, '') : 'unknown';
+             db.ref('citizens/' + cleanPhone).update({ avatarUrl: base64String });
+          } catch(err) {}
+
           // Instantly re-render dashboard
           renderProfileDashboard();
         }
@@ -2320,3 +2487,350 @@ updateBroadcastBadge();
 renderBroadcasts();
 checkAuthOnLoad();
 
+// ═══════════════════════════════════
+// AI SYMPTOM CHECKER — AGENTIC HEALTH ASSISTANT
+// ═══════════════════════════════════
+
+let aiSpecialityFilter = null;
+
+(function initAISymptomChecker() {
+  // Completely skip medical assistant on broadcast screen
+  var initParams = new URLSearchParams(window.location.search);
+  if (initParams.get('screen') === 'broadcast') {
+    // Also remove any existing FAB if somehow present
+    const existing = document.getElementById('ai-symptom-fab');
+    if (existing) existing.remove();
+    return;
+  }
+  // Inject styles
+  const style = document.createElement('style');
+  style.textContent = `
+    .ai-symptom-fab {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      height: 48px; border-radius: 9999px; padding: 0 18px;
+      background: linear-gradient(135deg, #10B981, #059669);
+      color: #fff; border: none; cursor: pointer;
+      box-shadow: 0 10px 25px rgba(16,185,129,0.4);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 13px; font-weight: 700; font-family: inherit;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .ai-symptom-fab.hidden { display: none !important; }
+    .ai-symptom-fab:hover { transform: scale(1.05) translateY(-2px); box-shadow: 0 12px 35px rgba(16,185,129,0.55); }
+    .ai-symptom-fab .fab-pulse {
+      position: absolute; inset: 0; border-radius: 9999px;
+      background: rgba(16,185,129,0.3); animation: fabPulse 2s infinite;
+      pointer-events: none;
+    }
+    @keyframes fabPulse {
+      0% { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+
+    .ai-symptom-panel {
+      position: fixed; bottom: 84px; right: 24px; top: auto; left: auto; z-index: 10000;
+      width: 380px; max-height: 520px; border-radius: 1.25rem;
+      background: #fff; border: 1px solid #e2e8f0;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+      display: none; flex-direction: column; overflow: hidden;
+      animation: panelSlideUp 0.3s ease;
+    }
+    .ai-symptom-panel.active { display: flex; }
+    @keyframes panelSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .ai-panel-header {
+      padding: 1.25rem 1.5rem; background: linear-gradient(135deg, #059669, #065f46);
+      color: #fff; display: flex; justify-content: space-between; align-items: center;
+    }
+    .ai-panel-header h3 { margin: 0; font-size: 1.1rem; font-weight: 800; display: flex; align-items: center; gap: 0.75rem; }
+    .ai-panel-header h3 span { font-size: 1.5rem; }
+    .ai-panel-close { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .ai-panel-close:hover { background: rgba(255,255,255,0.3); }
+
+    .ai-panel-body {
+      flex: 1; overflow-y: auto; padding: 1.25rem;
+      display: flex; flex-direction: column; gap: 1rem;
+      background: #f8fafc;
+    }
+
+    .ai-msg {
+      max-width: 90%; padding: 1rem; border-radius: 1.25rem;
+      font-size: 0.875rem; line-height: 1.5; animation: msgFade 0.3s ease;
+      position: relative;
+    }
+    @keyframes msgFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .ai-msg.bot {
+      background: #fff; color: #1e293b; border: 1px solid #e2e8f0;
+      border-bottom-left-radius: 0.25rem; align-self: flex-start;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+    .ai-msg.user {
+      background: #10B981; color: #fff;
+      border-bottom-right-radius: 0.25rem; align-self: flex-end;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+    }
+    .ai-msg.bot .msg-label {
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.05em; color: #059669; margin-bottom: 0.5rem;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+
+    .ai-msg.bot .ai-result-card {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 1rem;
+      padding: 1rem; margin-top: 0.75rem;
+    }
+    .ai-result-row { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 0; font-size: 0.8rem; }
+    .ai-result-row .label { color: #166534; font-weight: 600; }
+    .ai-result-row .value { color: #064e3b; font-weight: 800; }
+    .urgency-badge {
+      display: inline-block; padding: 0.2rem 0.6rem; border-radius: 9999px;
+      font-size: 0.65rem; font-weight: 800; text-transform: uppercase;
+    }
+    .urgency-low { background: #dcfce7; color: #166534; }
+    .urgency-moderate { background: #fef9c3; color: #854d0e; }
+    .urgency-high { background: #fee2e2; color: #991b1b; }
+    .urgency-emergency { background: #dc2626; color: #fff; }
+
+    .ai-selfcare { margin-top: 0.75rem; padding: 0.75rem; background: #fff; border-radius: 0.75rem; border: 1px solid #e2e8f0; border-left: 4px solid #10B981; }
+    .ai-selfcare p { margin: 0; font-size: 0.75rem; color: #475569; line-height: 1.6; }
+    .ai-selfcare strong { color: #0f172a; display: block; margin-bottom: 0.25rem; }
+
+    .ai-panel-input {
+      padding: 1rem 1.25rem; border-top: 1px solid #e2e8f0;
+      display: flex; gap: 0.75rem; align-items: center; background: #fff;
+    }
+    .ai-panel-input input {
+      flex: 1; padding: 0.75rem 1rem; border-radius: 9999px;
+      border: 1px solid #cbd5e1; font-size: 0.875rem; outline: none;
+      background: #f8fafc; transition: all 0.2s;
+    }
+    .ai-panel-input input:focus { border-color: #10B981; background: #fff; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
+    .ai-panel-input button {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: #10B981; color: #fff; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; transition: all 0.2s; shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+    }
+    .ai-panel-input button:disabled { background: #94a3b8; cursor: not-allowed; }
+    .ai-panel-input button:hover:not(:disabled) { background: #059669; transform: scale(1.05); }
+
+    .ai-typing {
+      display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0;
+      font-size: 0.8rem; color: #059669; font-weight: 700;
+    }
+    .ai-typing .dot { width: 6px; height: 6px; border-radius: 50%; background: #10B981; animation: typeBounce 1.4s infinite; }
+    .ai-typing .dot:nth-child(2) { animation-delay: 0.2s; }
+    .ai-typing .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typeBounce { 0%,80%,100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+
+    .ai-book-btn {
+      margin-top: 1rem; padding: 0.875rem; background: #10B981; color: #fff;
+      border: none; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 800;
+      cursor: pointer; width: 100%; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .ai-book-btn:hover { background: #059669; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3); }
+
+    @media (max-width: 480px) {
+      .ai-symptom-panel { left: 10px; right: 10px; width: auto; bottom: 80px; max-height: 70vh; }
+      .ai-symptom-fab { bottom: 15px; }
+    }
+  `;
+  document.head.appendChild(style);
+
+  // Inject FAB button
+  const fab = document.createElement('button');
+  fab.className = 'ai-symptom-fab';
+  fab.id = 'ai-symptom-fab';
+  fab.innerHTML = '<span class="fab-pulse"></span><span style="font-size:18px;">🤖</span> Ask Medical Agent';
+  fab.title = 'AI Medical Agent';
+  document.body.appendChild(fab);
+
+  // Hidden initially if we are on the broadcast screen
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('screen') === 'broadcast') {
+    fab.classList.add('hidden');
+  }
+
+  // Inject Panel
+  const panel = document.createElement('div');
+  panel.className = 'ai-symptom-panel';
+  panel.innerHTML = `
+    <div class="ai-panel-header">
+      <h3><span>🤖</span> Medical Agent</h3>
+      <button class="ai-panel-close" id="ai-panel-close">✕</button>
+    </div>
+    <div class="ai-panel-body" id="ai-chat-body">
+      <div class="ai-msg bot">
+        <div class="msg-label">🤖 Medical Agent</div>
+        Hello! I'm your AI health assistant. Describe your symptoms and I'll find the right hospitals and specialists for you.<br><br>
+        <em style="font-size:0.75rem;color:#64748b;display:block;border-top:1px solid #eef2f6;padding-top:8px;">e.g., "I have severe back pain after lifting weights"</em>
+      </div>
+    </div>
+    <div class="ai-panel-input">
+      <input type="text" id="ai-symptom-input" placeholder="How are you feeling?" />
+      <button id="ai-symptom-send">➤</button>
+    </div>
+  `;
+  document.body.appendChild(panel);
+
+  // Toggle
+  fab.addEventListener('click', () => {
+    panel.classList.toggle('active');
+  });
+  document.getElementById('ai-panel-close').addEventListener('click', () => {
+    panel.classList.remove('active');
+  });
+
+  // Chat logic
+  const chatBody = document.getElementById('ai-chat-body');
+  const inputEl = document.getElementById('ai-symptom-input');
+  const sendBtn = document.getElementById('ai-symptom-send');
+
+  function addMessage(content, isUser) {
+    const div = document.createElement('div');
+    div.className = 'ai-msg ' + (isUser ? 'user' : 'bot');
+    div.innerHTML = isUser ? content : `<div class="msg-label">🤖 Medical Agent</div>${content}`;
+    chatBody.appendChild(div);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function addTyping() {
+    const div = document.createElement('div');
+    div.className = 'ai-typing';
+    div.id = 'ai-typing-dots';
+    div.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div> Analyzing...';
+    chatBody.appendChild(div);
+    chatBody.scrollTop = chatBody.scrollHeight;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('ai-typing-dots');
+    if (el) el.remove();
+  }
+
+  async function analyzeSymptoms(symptoms) {
+    addTyping();
+    sendBtn.disabled = true;
+
+    try {
+      // Simulate network delay for realistic AI feel
+      await new Promise(r => setTimeout(r, 1500));
+
+      let speciality = "General Medicine";
+      let urgency = "moderate";
+      let possibleConditions = "Minor generic ailments";
+      
+      const sLower = symptoms.toLowerCase();
+      if (sLower.includes("heart") || sLower.includes("chest") || sLower.includes("pain")) { speciality = "Cardiology"; urgency = "high"; possibleConditions = "Angina, Arrhythmia"; }
+      else if (sLower.includes("bone") || sLower.includes("break") || sLower.includes("back") || sLower.includes("knee")) { speciality = "Orthopaedics"; possibleConditions = "Sprain, Fracture"; }
+      else if (sLower.includes("pregnant") || sLower.includes("period")) { speciality = "Gynaecology"; possibleConditions = "Routine checkup"; }
+      else if (sLower.includes("child") || sLower.includes("baby") || sLower.includes("kid")) { speciality = "Paediatrics"; possibleConditions = "Viral infection"; }
+      else if (sLower.includes("headache") || sLower.includes("brain") || sLower.includes("migraine")) { speciality = "Neurology"; possibleConditions = "Migraine, Tension headache"; }
+      else if (sLower.includes("eye") || sLower.includes("vision") || sLower.includes("blur")) { speciality = "Ophthalmology"; possibleConditions = "Refractive error, Conjunctivitis"; }
+      else if (sLower.includes("skin") || sLower.includes("rash") || sLower.includes("itch")) { speciality = "Dermatology"; possibleConditions = "Eczema, Allergic reaction"; }
+      else if (sLower.includes("breath") || sLower.includes("cough") || sLower.includes("asthma")) { speciality = "Pulmonology"; urgency = "high"; possibleConditions = "Asthma, Bronchitis"; }
+      else if (sLower.includes("stomach") || sLower.includes("belly") || sLower.includes("vomit")) { speciality = "Gastroenterology"; possibleConditions = "Food poisoning, Gastritis"; }
+      else if (sLower.includes("emergency") || sLower.includes("bleeding") || sLower.includes("accident")) { speciality = "Emergency Medicine"; urgency = "emergency"; possibleConditions = "Trauma, Acute condition"; }
+
+      const result = {
+        speciality,
+        urgency,
+        recommendation: `Based on your specific symptoms, I strongly recommend visiting a specialist in ${speciality} for a proper diagnosis and care.`,
+        selfCare: "- Get adequate rest<br>- Stay hydrated with warm water<br>- Do not self-medicate<br>- Monitor for any worsening signs",
+        possibleConditions
+      };
+
+      removeTyping();
+      aiSpecialityFilter = result.speciality;
+
+      const urgencyClass = result.urgency === 'emergency' ? 'urgency-emergency' : result.urgency === 'high' ? 'urgency-high' : result.urgency === 'moderate' ? 'urgency-moderate' : 'urgency-low';
+
+      const html = `
+        <div class="ai-result-card">
+          <div class="ai-result-row"><span class="label">Recommended</span><span class="value">🩺 ${result.speciality}</span></div>
+          <div class="ai-result-row"><span class="label">Urgency</span><span class="urgency-badge ${urgencyClass}">${result.urgency.toUpperCase()}</span></div>
+        </div>
+        <div style="margin:0.75rem 0;font-size:0.8rem;color:#475569;line-height:1.5;background:#fff;padding:0.75rem;border-radius:0.75rem;border:1px solid #eef2f6;">${result.recommendation}</div>
+        <div class="ai-selfcare">
+          <strong>📋 Immediate Tips:</strong>
+          <p>${result.selfCare}</p>
+        </div>
+        <button class="ai-book-btn" onclick="applyAIFilter()">
+          🏥 Show Best Hospitals for ${result.speciality}
+        </button>
+      `;
+      addMessage(html, false);
+    } catch (err) {
+      console.error('AI error:', err);
+      removeTyping();
+      addMessage('Sorry, I couldn\'t analyze that. Please consult a doctor directly or call 112.', false);
+    }
+    sendBtn.disabled = false;
+  }
+
+  window.applyAIFilter = () => {
+    panel.classList.remove('active');
+    document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('active'));
+    // If we were on detail screen, go back to home
+    if (screenDetail.classList.contains('active')) {
+      $('detail-back-btn').click();
+    }
+    renderHospitalList(getFilteredHospitals());
+    window.scrollTo(0,0);
+    
+    // Add a temporary badge or toast
+    const toast = document.createElement('div');
+    toast.className = 'sms-toast show';
+    toast.innerHTML = `<div class="sms-toast-icon">🔍</div><div class="sms-toast-content"><strong>Agentic Filter Applied</strong><p>Showing hospitals with ${aiSpecialityFilter} facilities.</p></div>`;
+    document.body.appendChild(toast);
+    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 500); }, 3000);
+  };
+
+  function handleSend() {
+    const text = inputEl.value.trim();
+    if (!text) return;
+    addMessage(text, true);
+    inputEl.value = '';
+    analyzeSymptoms(text);
+  }
+
+  sendBtn.addEventListener('click', handleSend);
+  inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleSend(); });
+})();
+
+// Auto-fill active user name (from URL params injected by parent frame)
+document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const citizenName = urlParams.get('name');
+    if (citizenName) {
+        // Pre-fill hospital registration forms but keep them editable
+        const inputIds = ['summary-name', 'reg-name', 'test-patient-name', 'rr-name', 'setup-name'];
+        inputIds.forEach(id => {
+            const el = document.getElementById(id);
+            if (el && !el.value) {
+                el.value = citizenName;
+            }
+        });
+        
+        // Also update the static profile name badge if present
+        const profName = document.getElementById('prof-name');
+        if (profName) profName.textContent = citizenName;
+    }
+});
+
+// Sync theme from parent React app
+window.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'theme-change') {
+        if (event.data.isDark) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    }
+});

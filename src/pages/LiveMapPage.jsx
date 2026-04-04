@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Radio, Locate, Clock, MapPin, Truck, Navigation } from 'lucide-react';
 import PageTransition from '../components/PageTransition';
@@ -69,27 +69,36 @@ export default function LiveMapPage() {
     useEffect(() => {
         if (!mapContainerRef.current || mapRef.current) return;
 
-        // Ensure Leaflet is loaded (from index.html CDN)
-        if (!window.L) {
+        // Use imported L or window.L fallback
+        const L = window.L;
+        if (!L) {
             setLocationNote("Leaflet not loaded. Please refresh.");
             setLocating(false);
             return;
         }
 
-        const map = window.L.map(mapContainerRef.current, {
+        const map = L.map(mapContainerRef.current, {
             center: [DELHI_CENTER.lat, DELHI_CENTER.lng],
             zoom: 12,
-            zoomControl: false, // We'll add it custom if needed
-            attributionControl: false // Hide default attribution to keep it clean, or we can add it later
+            zoomControl: false, 
+            attributionControl: false 
         });
 
         // Add standard OSM tile layer
-        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
         }).addTo(map);
 
         mapRef.current = map;
         setMapReady(true);
+
+        return () => {
+            if (mapRef.current) {
+                mapRef.current.remove();
+                mapRef.current = null;
+                setMapReady(false);
+            }
+        };
     }, []);
 
     /* ─── Get user location ─── */
@@ -527,17 +536,7 @@ export default function LiveMapPage() {
                 </div>
             </section>
 
-            <style>{`
-                @keyframes spin { to { transform: rotate(360deg); } }
-                @keyframes wiggle { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
-                .recenter-btn:hover { background: #eff6ff !important; transform: scale(1.05); }
-                /* Optional Leaflet overrides to match aesthetic */
-                .leaflet-container { background: #f8fafc; font-family: 'Sora', sans-serif; }
-                .leaflet-popup-content-wrapper { border-radius: 0.75rem; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
-                .leaflet-popup-tip { background: #fff; }
-                .custom-user-marker { background: transparent; border: none; }
-                .custom-truck-marker { background: transparent; border: none; }
-            `}</style>
+            
         </PageTransition>
     );
 }

@@ -1,63 +1,20 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-
+/**
+ * KineticBackground — Pure CSS floating squares.
+ * Uses CSS @keyframes instead of framer-motion to avoid
+ * per-frame JS calculations for 8 elements.
+ */
 export default function KineticBackground() {
-    const [squares, setSquares] = useState([]);
-
-    useEffect(() => {
-        // Generate random squares on mount
-        const initialSquares = Array.from({ length: 15 }).map((_, i) => ({
-            id: i,
-            size: Math.random() * 60 + 20, // 20px - 80px
-            x: Math.random() * 100, // percentage
-            delay: Math.random() * -20, // negative delay so they start already moving
-            duration: Math.random() * 15 + 15, // 15s - 30s
-            rotation: Math.random() * 360,
-        }));
-        setSquares(initialSquares);
-    }, []);
-
     return (
-        <div style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100vw',
-            height: '100vh',
-            overflow: 'hidden',
-            pointerEvents: 'none',
-            zIndex: 10, // Above section backgrounds, below the 50 z-index Navbar
-        }}>
-            {squares.map((sq) => (
-                <motion.div
-                    key={sq.id}
-                    initial={{
-                        y: '-10%',
-                        x: `${sq.x}vw`,
-                        rotate: sq.rotation,
-                        opacity: 0,
-                    }}
-                    animate={{
-                        y: '110vh',
-                        rotate: sq.rotation + 360,
-                        opacity: [0, 0.4, 0.4, 0],
-                    }}
-                    transition={{
-                        duration: sq.duration,
-                        repeat: Infinity,
-                        ease: "linear",
-                        delay: sq.delay,
-                    }}
-                    style={{
-                        position: 'absolute',
-                        width: sq.size,
-                        height: sq.size,
-                        background: 'rgba(16, 185, 129, 0.05)',
-                        border: '1px solid rgba(16, 185, 129, 0.15)',
-                        borderRadius: '15%',
-                    }}
-                />
-            ))}
+        <div className="kinetic-bg" aria-hidden="true">
+            {/* 8 CSS-animated squares — half the original 15, pure CSS */}
+            <div className="kinetic-square" style={{ width: 40, height: 40, left: '8%',  animationDuration: '22s', animationDelay: '-3s' }} />
+            <div className="kinetic-square" style={{ width: 60, height: 60, left: '22%', animationDuration: '28s', animationDelay: '-8s' }} />
+            <div className="kinetic-square" style={{ width: 30, height: 30, left: '35%', animationDuration: '18s', animationDelay: '-12s' }} />
+            <div className="kinetic-square" style={{ width: 50, height: 50, left: '50%', animationDuration: '25s', animationDelay: '-5s' }} />
+            <div className="kinetic-square" style={{ width: 35, height: 35, left: '65%', animationDuration: '20s', animationDelay: '-15s' }} />
+            <div className="kinetic-square" style={{ width: 55, height: 55, left: '78%', animationDuration: '30s', animationDelay: '-9s' }} />
+            <div className="kinetic-square" style={{ width: 25, height: 25, left: '88%', animationDuration: '24s', animationDelay: '-18s' }} />
+            <div className="kinetic-square" style={{ width: 45, height: 45, left: '95%', animationDuration: '26s', animationDelay: '-1s' }} />
         </div>
     );
 }

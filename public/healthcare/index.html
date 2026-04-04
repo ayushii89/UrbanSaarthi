@@ -1018,7 +1018,22 @@
         class="nav-label">Profile</span></button>
   </nav>
 
-  <script src="script.js?v=4"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-database-compat.js"></script>
+  <script src="script.js?v=9"></script>
+  <script>
+    // Theme sync listener from React parent window
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'theme-change') {
+        const isDark = event.data.isDark;
+        if (isDark) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+    });
+  </script>
 </body>
 
-</html>
+</html>

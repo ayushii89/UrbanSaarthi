@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MapPin, FileText, AlertTriangle, HeartPulse } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useLang } from '../context/LangContext';
 
 const SLIDES = [
     '/slides/india_gate.png',
@@ -11,6 +12,7 @@ const SLIDES = [
 
 export default function HeroSection() {
     const [currentSlide, setCurrentSlide] = useState(0);
+    const { t } = useLang();
 
     useEffect(() => {
         const timer = setInterval(() => {
@@ -20,19 +22,7 @@ export default function HeroSection() {
     }, []);
 
     return (
-        <section
-            className="hero-section"
-            style={{
-                position: 'relative',
-                minHeight: '100vh',
-                display: 'flex',
-                alignItems: 'center',
-                paddingTop: '8rem',
-                paddingBottom: '5rem',
-                overflow: 'hidden',
-                background: '#0f172a',
-            }}
-        >
+        <section className="relative min-h-screen flex items-center pt-16 sm:pt-20 pb-12 sm:pb-16 overflow-hidden bg-slate-900">
             {/* Background Slideshow */}
             <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div
@@ -41,121 +31,96 @@ export default function HeroSection() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 1.5, ease: 'easeOut' }}
-                    style={{
-                        position: 'absolute',
-                        inset: 0,
-                        zIndex: 0,
-                    }}
+                    className="absolute inset-0 z-0"
                 >
                     <img
                         src={SLIDES[currentSlide]}
                         alt="Background slide"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        className="w-full h-full object-cover"
                     />
                 </motion.div>
             </AnimatePresence>
 
-            {/* Premium Dark Gradient Overlay */}
-            <div style={{
-                position: 'absolute',
-                inset: 0,
+            {/* Dark Gradient Overlay */}
+            <div className="absolute inset-0 z-[1]" style={{
                 background: 'linear-gradient(180deg, rgba(15,23,42,0.7) 0%, rgba(15,23,42,0.4) 40%, rgba(15,23,42,0.85) 100%)',
-                zIndex: 1,
-            }}></div>
+            }} />
 
-            {/* Grid pattern */}
-            <div style={{ position: 'absolute', inset: 0, backgroundImage: "url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LCAyNTUsIDI1NSwgMC4wNCkiLz48L3N2Zz4=')", opacity: 0.6, zIndex: 1 }} />
-
-            <div style={{ maxWidth: '80rem', margin: '0 auto', padding: '0 2rem', width: '100%', position: 'relative', zIndex: 10 }}>
-                <div style={{ maxWidth: '48rem', margin: '0 auto', textAlign: 'center' }}>
+            {/* Content */}
+            <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6">
+                <div className="text-center">
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, ease: 'easeOut' }}
                     >
-                        <div className="energy-glow" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 1.25rem', borderRadius: '9999px', background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255,255,255,0.2)', boxShadow: '0 4px 15px rgba(0,0,0,0.1)', marginBottom: '2rem', zIndex: 1 }}>
-                            <span style={{ position: 'relative', display: 'flex', width: '10px', height: '10px' }}>
-                                <span style={{ position: 'absolute', display: 'inline-flex', width: '100%', height: '100%', borderRadius: '50%', background: '#34D399', opacity: 0.75, animation: 'ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite' }}></span>
-                                <span style={{ position: 'relative', display: 'inline-flex', width: '10px', height: '10px', borderRadius: '50%', background: '#10B981' }}></span>
+                        {/* Badge */}
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 mb-6 sm:mb-8">
+                            <span className="relative flex w-2.5 h-2.5">
+                                <span className="absolute inline-flex w-full h-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
+                                <span className="relative inline-flex w-2.5 h-2.5 rounded-full bg-emerald-500" />
                             </span>
-                            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#e2e8f0', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                            <span className="text-xs font-bold text-slate-200 tracking-wider uppercase">
                                 AI-Powered Civic Platform
                             </span>
                         </div>
 
-                        <h1 style={{ fontSize: 'clamp(2.5rem, 5vw, 4.5rem)', fontWeight: 300, color: '#ffffff', lineHeight: 1.1, marginBottom: '1.5rem', letterSpacing: '-0.02em', textShadow: '0 2px 10px rgba(0,0,0,0.5)' }}>
-                            <span style={{ fontWeight: 700, display: 'block', marginBottom: '0.25rem' }}>Civic Intelligence.</span>
-                            <span style={{ position: 'relative', display: 'inline-block' }}>
-                                <span style={{ position: 'relative', zIndex: 10, color: '#ffffff', textShadow: '0 2px 15px rgba(0,0,0,0.8), 0 0 40px rgba(52, 211, 153, 0.4)' }}>
-                                    AI Powered.
+                        {/* Heading */}
+                        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-light text-white leading-[1.1] mb-4 sm:mb-6 tracking-tight" style={{ textShadow: '0 2px 10px rgba(0,0,0,0.5)' }}>
+                            <span className="font-bold block mb-1">{t('civicIntelligence')}</span>
+                            <span className="relative inline-block">
+                                <span className="relative z-10 text-white" style={{ textShadow: '0 2px 15px rgba(0,0,0,0.8), 0 0 40px rgba(52,211,153,0.4)' }}>
+                                    {t('aiPowered')}
                                 </span>
-                                <span style={{ position: 'absolute', bottom: '0.5rem', left: 0, width: '100%', height: '0.75rem', background: 'rgba(16, 185, 129, 0.5)', zIndex: 0, transform: 'rotate(-0.5deg)' }}></span>
+                                <span className="absolute bottom-1 sm:bottom-2 left-0 w-full h-2 sm:h-3 bg-emerald-500/50 z-0 -rotate-[0.5deg]" />
                             </span>
                         </h1>
 
-                        <p style={{ fontSize: '1.125rem', color: '#f8fafc', lineHeight: 1.75, maxWidth: '44rem', margin: '0 auto 2.5rem', fontWeight: 600, textShadow: '0 2px 8px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.6)' }}>
-                            Empowering citizens with real time ai powered municipal workflow, emergency response, and transparent civic infrastructure.
+                        {/* Subtitle */}
+                        <p className="text-base sm:text-lg text-slate-100 leading-relaxed max-w-2xl mx-auto mb-8 sm:mb-10 font-semibold" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.8)' }}>
+                            {t('heroSubtitle')}
                         </p>
 
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'center' }}>
+                        <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 justify-center items-center">
                             <Link
-                                to="/emergency"
-                                style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '1rem 2.5rem', background: 'linear-gradient(135deg, #ef4444, #dc2626)', color: '#fff', fontWeight: 900, borderRadius: '0.75rem', boxShadow: '0 10px 25px rgba(239, 68, 68, 0.5)', textDecoration: 'none', transition: 'all 0.3s', fontSize: '1.125rem', zIndex: 1, letterSpacing: '0.05em' }}
-                                onMouseEnter={(e) => {
-                                    e.currentTarget.style.transform = 'translateY(-2px) scale(1.02)';
-                                    e.currentTarget.style.boxShadow = '0 15px 35px rgba(239, 68, 68, 0.6)';
-                                }}
-                                onMouseLeave={(e) => {
-                                    e.currentTarget.style.transform = 'none';
-                                    e.currentTarget.style.boxShadow = '0 10px 25px rgba(239, 68, 68, 0.5)';
-                                }}
+                                to="/community"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-500 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/30 no-underline text-sm sm:text-base hover:-translate-y-0.5 hover:shadow-xl active:scale-95 transition-all"
                             >
-                                <AlertTriangle style={{ width: '1.5rem', height: '1.5rem' }} strokeWidth={3} />
-                                EMERGENCY SOS
+                                <span className="text-lg">👥</span>
+                                Community Hub
                             </Link>
                             <Link
-                                to="/live-map"
-                                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '1rem 2rem', background: '#10B981', color: '#fff', fontWeight: 700, borderRadius: '0.75rem', boxShadow: '0 10px 25px rgba(16, 185, 129, 0.3)', textDecoration: 'none', transition: 'all 0.3s', fontSize: '1rem', zIndex: 1 }}
-                                className="hero-btn-primary"
+                                to="/portal/healthcare"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-br from-sky-500 to-blue-600 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 no-underline text-sm sm:text-base hover:-translate-y-0.5 hover:shadow-xl active:scale-95 transition-all"
                             >
-                                <MapPin style={{ width: '1.25rem', height: '1.25rem' }} />
-                                Track Nearest Truck
+                                <HeartPulse className="w-5 h-5" />
+                                {t('healthcareAI')}
                             </Link>
                             <Link
-                                to="/healthcare"
-                                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '1rem 2rem', background: 'linear-gradient(135deg, #0284c7, #2563eb)', color: '#fff', fontWeight: 700, borderRadius: '0.75rem', boxShadow: '0 10px 25px rgba(37, 99, 235, 0.3)', textDecoration: 'none', transition: 'all 0.3s', fontSize: '1rem', zIndex: 1 }}
-                                className="hero-btn-primary"
+                                to="/complaints"
+                                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/40 no-underline text-sm sm:text-base hover:-translate-y-0.5 hover:shadow-xl active:scale-95 transition-all"
                             >
-                                <HeartPulse style={{ width: '1.25rem', height: '1.25rem' }} />
-                                Healthcare AI+
-                            </Link>
-                            <Link
-                                to="/complaint"
-                                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem', padding: '1rem 2rem', background: 'linear-gradient(135deg, #10b981, #059669)', color: '#fff', fontWeight: 700, borderRadius: '0.75rem', boxShadow: '0 10px 25px rgba(16, 185, 129, 0.4)', textDecoration: 'none', transition: 'all 0.3s', fontSize: '1rem', zIndex: 1 }}
-                                className="hero-btn-primary"
-                            >
-                                <span style={{ fontSize: '1.2rem' }}>✨</span>
-                                AI Powered Complaint
+                                <span className="text-lg">✨</span>
+                                {t('aiPoweredComplaint')}
                             </Link>
                         </div>
 
-                        {/* Key value props */}
+                        {/* Value Props */}
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.4, duration: 0.6 }}
-                            className="hero-value-props"
-                            style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '2rem', marginTop: '4rem' }}
+                            className="flex flex-wrap justify-center gap-4 sm:gap-6 mt-10 sm:mt-14"
                         >
                             {[
-                                { icon: '📍', text: 'Real-time GPS Tracking' },
-                                { icon: '🚨', text: 'Live Emergency ETA' },
-                                { icon: '🗺️', text: 'Ward-Level Insights' },
-                                { icon: '📱', text: 'Works on Any Device' },
+                                { icon: '📍', text: t('realtimeGps') },
+                                { icon: '🚨', text: t('liveEmergencyEta') },
+                                { icon: '🗺️', text: t('wardLevelInsights') },
+                                { icon: '📱', text: t('worksOnAnyDevice') },
                             ].map(item => (
-                                <div key={item.text} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                    <span style={{ fontSize: '1.25rem' }}>{item.icon}</span>
-                                    <span style={{ fontSize: '0.875rem', fontWeight: 600, color: '#e2e8f0', textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>{item.text}</span>
+                                <div key={item.text} className="flex items-center gap-2">
+                                    <span className="text-lg">{item.icon}</span>
+                                    <span className="text-xs sm:text-sm font-semibold text-slate-200" style={{ textShadow: '0 1px 3px rgba(0,0,0,0.5)' }}>{item.text}</span>
                                 </div>
                             ))}
                         </motion.div>

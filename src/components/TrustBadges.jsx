@@ -91,13 +91,7 @@ export default function TrustBadges() {
                 </div>
             </div>
 
-            <style>{`
-                .trust-orb:hover {
-                    transform: translateY(-6px) scale(1.05);
-                    box-shadow: 0 16px 48px rgba(99,102,241,0.12) !important;
-                    border-color: rgba(99,102,241,0.2) !important;
-                }
-            `}</style>
+            
         </section>
     );
 }

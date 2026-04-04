@@ -1,12 +1,12 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Truck, MapPin, Clock, Route, Stethoscope } from 'lucide-react';
+import { Truck, MapPin, Clock, Route, Stethoscope, User } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 
 const capabilities = [
-    { icon: Stethoscope, title: 'Hospital Supervision', desc: 'Centralized real-time tracking of doctors and bed availability.', color: '#10B981', stat: '150', suffix: '+ Hospitals' },
-    { icon: MapPin, title: 'Distance from You', desc: 'OSRM-powered road distance calculation from your exact GPS location.', color: '#0ea5e9', stat: '99', suffix: '% Accuracy' },
-    { icon: Clock, title: 'ETA Estimation', desc: 'Estimated arrival time based on real city traffic speed and live metrics.', color: '#f59e0b', stat: '< 2', suffix: 's Update' },
-    { icon: Route, title: 'Road Routing', desc: 'Actual road distance & turn-by-turn routes — no straight line guessing.', color: '#8b5cf6', stat: '100', suffix: '% Free' },
+    { icon: User, title: 'Active Citizens', desc: 'Verified residents actively using the UrbanSaarthi platform daily.', color: '#10B981', stat: '10', suffix: 'k+' },
+    { icon: Route, title: 'Smart Services', desc: 'Digitized city services for tracking, reporting, and healthcare.', color: '#0ea5e9', stat: '45', suffix: '+' },
+    { icon: Clock, title: 'System Uptime', desc: 'Secure, high-availability infrastructure serving the city 24/7.', color: '#f59e0b', stat: '99', suffix: '.9%' },
+    { icon: MapPin, title: 'Support Nodes', desc: 'Dedicated help centers and hospital nodes across the capital.', color: '#8b5cf6', stat: '250', suffix: '+' },
 ];
 
 /* Animated counter hook */
@@ -106,9 +106,7 @@ export default function StatsStrip() {
                 </div>
             </div>
 
-            <style>{`
-                .stat-card:hover > div:first-child { transform: scale(1.1) rotate(5deg); }
-            `}</style>
+            
         </motion.section>
     );
 }

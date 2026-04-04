@@ -131,13 +131,7 @@ export default function PlatformCapabilities() {
                 </div>
             </div>
 
-            <style>{`
-                .cap-card:hover {
-                    transform: translateY(-4px);
-                    box-shadow: 0 12px 40px rgba(0,0,0,0.08);
-                    border-color: rgba(0,0,0,0.08) !important;
-                }
-            `}</style>
+            
         </section>
     );
 }

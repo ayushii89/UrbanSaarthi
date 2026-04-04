@@ -41,7 +41,7 @@ const FEATURES = [
     {
         id: 7,
         title: "Comprehensive Health Facilities",
-        description: "Browse detailed doctor rosters and available healthcare facilities like blood banks and X-Rays.",
+        description: "Browse detailed doctor rosters and available healthcare facilities like X-Rays.",
         image: "/media__1773137838821.jpg"
     },
     {
@@ -271,23 +271,7 @@ export default function FeaturesSlideshow() {
             </div>
 
             {/* Responsive CSS injected via style tag */}
-            <style>{`
-                @media (min-width: 768px) {
-                    .slideshow-grid {
-                        grid-template-columns: 5fr 7fr !important;
-                    }
-                    .slideshow-text { order: 1 !important; }
-                    .slideshow-image { 
-                        order: 2 !important; 
-                        min-height: 420px !important;
-                    }
-                }
-                @media (min-width: 1024px) {
-                    .slideshow-image { 
-                        min-height: 480px !important;
-                    }
-                }
-            `}</style>
+            
         </section>
     );
 }

@@ -1,0 +1,409 @@
+/* ═══════════════════════════════════
+   DARK MODE THEME OVERRIDES
+   ═══════════════════════════════════ */
+
+/* Targeted smooth transitions — NO * selector (perf killer) */
+html.dark body,
+html.dark .min-h-screen,
+html.dark section,
+html.dark footer,
+html.dark nav,
+html.dark input,
+html.dark textarea,
+html.dark select {
+  transition: background-color 0.3s ease, color 0.2s ease, border-color 0.3s ease;
+}
+
+/* ─── Body & root container ─── */
+html.dark body {
+  background-color: #0b1120 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark .min-h-screen {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+}
+
+/* ─── Backgrounds ─── */
+html.dark .bg-white,
+html.dark .bg-white\/80,
+html.dark .bg-white\/95 {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-slate-50 {
+  background-color: #0f172a !important;
+}
+
+html.dark .bg-slate-100 {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-slate-200 {
+  background-color: #334155 !important;
+}
+
+html.dark [style*="background: #fff"],
+html.dark [style*="background: #ffffff"],
+html.dark [style*="background-color: #fff"] {
+  background: #1e293b !important;
+}
+
+html.dark [style*="background: linear-gradient(135deg, #f8fafc"] {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+}
+
+html.dark [style*="background: rgb(248, 250, 252)"] {
+  background: #0f172a !important;
+}
+
+/* Section backgrounds */
+html.dark section[style*="background"] {
+  background: #0f172a !important;
+}
+
+html.dark section[style*="background: linear-gradient"] {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+}
+
+/* ─── Cards & Surfaces ─── */
+html.dark .glass-card {
+  background: rgba(30, 41, 59, 0.95) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .gradient-border-card {
+  background: rgba(30, 41, 59, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+html.dark .gradient-border-card::before {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.25), rgba(139, 92, 246, 0.15), rgba(16, 185, 129, 0.15)) !important;
+}
+
+/* ─── Text Colors ─── */
+html.dark .text-slate-900 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-slate-400 {
+  color: #64748b !important;
+}
+
+html.dark .text-gray-900,
+html.dark .text-gray-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-gray-700,
+html.dark .text-gray-600 {
+  color: #cbd5e1 !important;
+}
+
+/* Inline color overrides */
+html.dark [style*="color: #0f172a"],
+html.dark [style*="color: rgb(15, 23, 42)"] {
+  color: #f1f5f9 !important;
+}
+
+html.dark [style*="color: #1e293b"],
+html.dark [style*="color: rgb(30, 41, 59)"] {
+  color: #e2e8f0 !important;
+}
+
+html.dark [style*="color: #334155"],
+html.dark [style*="color: rgb(51, 65, 85)"] {
+  color: #cbd5e1 !important;
+}
+
+html.dark [style*="color: #475569"],
+html.dark [style*="color: rgb(71, 85, 105)"] {
+  color: #94a3b8 !important;
+}
+
+html.dark [style*="color: #64748b"],
+html.dark [style*="color: rgb(100, 116, 139)"] {
+  color: #94a3b8 !important;
+}
+
+/* ─── Borders ─── */
+html.dark .border-slate-200,
+html.dark .border-slate-100,
+html.dark .border-gray-200,
+html.dark .border-gray-100,
+html.dark .border-red-100,
+html.dark .border-orange-100,
+html.dark .border-pink-100 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark [style*="border: 1px solid #e2e8f0"],
+html.dark [style*="border: 1px solid rgb(226, 232, 240)"] {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark [style*="border-color: #e2e8f0"] {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ─── Shadows ─── */
+html.dark .shadow-lg,
+html.dark .shadow-xl,
+html.dark .shadow-2xl {
+  --tw-shadow-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ─── Footer ─── */
+html.dark footer {
+  background-color: #030712 !important;
+  color: #94a3b8 !important;
+}
+
+/* ─── Input Fields ─── */
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+html.dark input:focus,
+html.dark textarea:focus,
+html.dark select:focus {
+  border-color: #10B981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+}
+
+/* ─── Scrollbar ─── */
+html.dark ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* ═══════════════════════════════════
+   COMPONENT-SPECIFIC DARK MODE
+   ═══════════════════════════════════ */
+
+/* Stats strip cards */
+html.dark .stats-grid > div {
+  background-color: #1e293b !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Feature / Problem / Testimonial / Impact cards */
+html.dark .features-grid > div,
+html.dark .problem-grid > div,
+html.dark .testimonial-grid > div,
+html.dark .impact-grid > div,
+html.dark .updates-grid > div,
+html.dark .steps-grid > div,
+html.dark .hiw-grid > div {
+  background-color: #1e293b !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Profile page color chips */
+html.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.1) !important;
+}
+
+html.dark .bg-sky-50 {
+  background-color: rgba(14, 165, 233, 0.1) !important;
+}
+
+html.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.1) !important;
+}
+
+html.dark .bg-violet-50 {
+  background-color: rgba(139, 92, 246, 0.1) !important;
+}
+
+html.dark .bg-red-50 {
+  background-color: rgba(239, 68, 68, 0.1) !important;
+}
+
+/* ─── SOS / Emergency Page ─── */
+html.dark .bg-radial-gradient {
+  background: radial-gradient(circle at center, rgba(239, 68, 68, 0.08) 0%, #0f172a 70%) !important;
+}
+
+/* ─── Profile Login Card ─── */
+html.dark .bg-white.rounded-2xl {
+  background-color: #1e293b !important;
+}
+
+html.dark .bg-slate-50 {
+  background-color: #0f172a !important;
+}
+
+/* ─── Floating Profile Pill ─── */
+html.dark [class*="fixed"][class*="z-40"][class*="bg-white"] {
+  background-color: rgba(30, 41, 59, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.15) !important;
+}
+
+/* ─── Service Hub Cards (Profile) ─── */
+html.dark [class*="rounded-2xl"][class*="border"][class*="shadow"] {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ─── Feedback/Complaint form dark mode ─── */
+html.dark .feedback-header {
+  background: linear-gradient(135deg, #0f172a, #1e293b) !important;
+}
+
+html.dark .feedback-form-area {
+  background-color: #1e293b !important;
+}
+
+/* ─── Government Services Hub Dark Mode ─── */
+html.dark .gov-services-section {
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 50%, #0f172a 100%) !important;
+}
+html.dark .gov-services-heading {
+  color: #f1f5f9 !important;
+}
+html.dark .gov-services-subtitle {
+  color: #94a3b8 !important;
+}
+html.dark .gov-service-card {
+  background: rgba(30, 41, 59, 0.95) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+html.dark .gov-service-card:hover {
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3) !important;
+}
+html.dark .gov-service-title {
+  color: #f1f5f9 !important;
+}
+html.dark .gov-service-desc {
+  color: #94a3b8 !important;
+}
+html.dark .gov-service-links {
+  border-top-color: rgba(255, 255, 255, 0.06) !important;
+}
+html.dark .gov-service-link {
+  color: #94a3b8 !important;
+}
+html.dark .gov-service-link:hover {
+  background: rgba(16, 185, 129, 0.1) !important;
+  color: #34d399 !important;
+}
+
+/* ─── News Updates Dark Mode ─── */
+html.dark .news-updates-section {
+  background: linear-gradient(180deg, #0f172a 0%, #1e293b 50%, #0f172a 100%) !important;
+}
+html.dark .news-heading {
+  color: #f1f5f9 !important;
+}
+html.dark .news-subtitle {
+  color: #94a3b8 !important;
+}
+html.dark .news-card {
+  background: rgba(30, 41, 59, 0.95) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+html.dark .news-card:hover {
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3) !important;
+}
+html.dark .news-card-title {
+  color: #f1f5f9 !important;
+}
+html.dark .news-card-desc {
+  color: #94a3b8 !important;
+}
+html.dark .news-card-footer {
+  border-top-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ─── Government Links Section Dark Mode ─── */
+html.dark .gov-links-grid .gov-link-card {
+  background: rgba(30, 41, 59, 0.95) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ─── Broadcast Section Dark Mode ─── */
+html.dark .broadcast-section {
+  background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95)) !important;
+  border-color: rgba(255, 255, 255, 0.05) !important;
+}
+html.dark .broadcast-title {
+  color: #f1f5f9 !important;
+}
+html.dark .broadcast-card {
+  background: rgba(30, 41, 59, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+html.dark .broadcast-card:hover {
+  background: rgba(30, 41, 59, 1) !important;
+}
+html.dark .broadcast-card-title {
+  color: #f1f5f9 !important;
+}
+html.dark .broadcast-card-desc {
+  color: #94a3b8 !important;
+}
+html.dark .broadcast-header {
+  border-right-color: rgba(255,255,255,0.06) !important;
+  border-bottom-color: rgba(255,255,255,0.06) !important;
+}
+html.dark .broadcast-fade-left {
+  background: linear-gradient(90deg, rgba(15,23,42,0.95) 0%, transparent 100%) !important;
+}
+html.dark .broadcast-fade-right {
+  background: linear-gradient(270deg, rgba(15,23,42,0.95) 0%, transparent 100%) !important;
+}
+
+/* ─── Features Slideshow Dark Mode ─── */
+html.dark .slideshow-grid {
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
+  border-color: rgba(255,255,255,0.06) !important;
+}
+
+/* ─── Stats Strip Dark Mode ─── */
+html.dark .stats-strip-card {
+  background: rgba(30, 41, 59, 0.95) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ─── Platform Capabilities Dark Mode ─── */
+html.dark .cap-card {
+  background: rgba(30, 41, 59, 0.8) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}

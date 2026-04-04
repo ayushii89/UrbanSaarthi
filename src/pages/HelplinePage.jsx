@@ -28,14 +28,30 @@ function generateTicketId() {
 }
 
 export default function HelplinePage() {
-    const [step, setStep] = useState('form'); // form, generating, review, submitted
-    const [formData, setFormData] = useState({ name: '', email: '', phone: '', issueType: '', ward: '', description: '' });
+    const [step, setStep] = useState('form');
+    const [formData, setFormData] = useState({ name: '', phone: '', email: '', issueType: '', ward: '', description: '' });
+    const [error, setError] = useState('');
+    const [isGenerating, setIsGenerating] = useState(false);
     const [aiEmail, setAiEmail] = useState('');
     const [ticketId, setTicketId] = useState('');
-    const [isGenerating, setIsGenerating] = useState(false);
     const [copied, setCopied] = useState(false);
-    const [error, setError] = useState('');
+    
     const emailRef = useRef(null);
+
+    useEffect(() => {
+        const saved = sessionStorage.getItem('urbansaarthi_citizen');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                setFormData(prev => ({
+                    ...prev,
+                    name: data.name || '',
+                    phone: data.phone || '',
+                    email: data.email || ''
+                }));
+            } catch { /* ignore */ }
+        }
+    }, []);
 
     const handleChange = (field, value) => {
         setFormData(prev => ({ ...prev, [field]: value }));
@@ -86,7 +102,7 @@ Write a professional, respectful complaint email that:
 IMPORTANT: Write the FULL email including Subject, To, Body. Keep it concise but comprehensive.`;
 
             const response = await ai.models.generateContent({
-                model: 'gemini-2.5-flash',
+                model: 'gemini-1.5-flash',
                 contents: prompt,
                 config: { temperature: 0.4 }
             });
@@ -178,12 +194,12 @@ IMPORTANT: Write the FULL email including Subject, To, Body. Keep it concise but
                                     <form onSubmit={handleSubmit} style={{ padding: '2.5rem' }}>
                                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.25rem', marginBottom: '1.25rem' }}>
                                             <div>
-                                                <label style={labelStyle}>Full Name *</label>
-                                                <input required type="text" value={formData.name} onChange={e => handleChange('name', e.target.value)} placeholder="Your full name" style={inputStyle} />
+                                                <label style={labelStyle}>Full Name (Profile) *</label>
+                                                <input required readOnly type="text" value={formData.name || 'Sign in to report'} placeholder="Your full name" style={{ ...inputStyle, background: '#f1f5f9', cursor: 'not-allowed', opacity: 0.8 }} title="Name is locked to your profile." />
                                             </div>
                                             <div>
                                                 <label style={labelStyle}>Phone Number *</label>
-                                                <input required type="tel" value={formData.phone} onChange={e => handleChange('phone', e.target.value)} placeholder="+91 98765 43210" style={inputStyle} />
+                                                <input required readOnly type="tel" value={formData.phone} placeholder="+91 98765 43210" style={{ ...inputStyle, background: '#f1f5f9', cursor: 'not-allowed', opacity: 0.8 }} title="Phone is locked to your profile." />
                                             </div>
                                         </div>
 
@@ -372,9 +388,7 @@ IMPORTANT: Write the FULL email including Subject, To, Body. Keep it concise but
                 </div>
             </section>
 
-            <style>{`
-                @keyframes spin { to { transform: rotate(360deg); } }
-            `}</style>
+            
         </PageTransition>
     );
 }

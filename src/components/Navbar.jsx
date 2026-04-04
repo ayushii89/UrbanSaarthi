@@ -1,273 +1,284 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, AlertTriangle } from 'lucide-react';
+import { AnimatePresence } from 'framer-motion';
+import { Menu, X, AlertTriangle, LogOut } from 'lucide-react';
 import LiveClock from './LiveClock';
+import { useLang } from '../context/LangContext';
+
+function getInitials(name) {
+    if (!name) return '?';
+    return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+}
+
+function getAvatarColor(name) {
+    if (!name) return '#10b981';
+    const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    return colors[Math.abs(hash) % colors.length];
+}
 
 export default function Navbar() {
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [citizenName, setCitizenName] = useState('');
     const [scrolled, setScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const location = useLocation();
+    const { t } = useLang();
+
+    const handleNavLogout = () => {
+        sessionStorage.removeItem('urbansaarthi_citizen');
+        setIsLoggedIn(false);
+        setCitizenName('');
+        window.dispatchEvent(new Event('auth-change'));
+        window.location.href = '/profile';
+    };
+
+    const checkAuth = () => {
+        const data = sessionStorage.getItem('urbansaarthi_citizen');
+        if (data) {
+            setIsLoggedIn(true);
+            try { setCitizenName(JSON.parse(data).name || ''); } catch { setCitizenName(''); }
+        } else {
+            setIsLoggedIn(false);
+            setCitizenName('');
+        }
+    };
 
     useEffect(() => {
+        checkAuth();
         const onScroll = () => setScrolled(window.scrollY > 20);
         window.addEventListener('scroll', onScroll);
-        return () => window.removeEventListener('scroll', onScroll);
+        window.addEventListener('storage', checkAuth);
+        window.addEventListener('auth-change', checkAuth);
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('storage', checkAuth);
+            window.removeEventListener('auth-change', checkAuth);
+        };
     }, []);
 
     useEffect(() => {
         setMobileOpen(false);
+        checkAuth();
     }, [location]);
 
-    const links = [
-        { label: 'Home', to: '/' },
-        { label: 'Garbage Truck Tracking', to: '/live-map' },
-        { label: 'Healthcare', isExternal: false, to: '/healthcare' },
-        { label: 'Complaint', isExternal: false, to: '/helpline' },
-        { label: 'Broadcast', isExternal: false, to: '/broadcast' },
-        { label: 'Profile', isExternal: false, to: '/profile' },
+    // Public links (always visible)
+    const publicLinks = [
+        { label: t('home'), to: '/' },
     ];
 
+    // Private links (visible after login)
+    const privateLinks = [
+        { label: t('garbageTracking'), to: '/live-map' },
+        { label: t('healthcare'), to: '/portal/healthcare' },
+        { label: t('complaints'), to: '/complaints' },
+        { label: t('broadcast'), to: '/portal/broadcast' },
+        { label: 'Community', to: '/community' },
+        { label: t('dashboard'), to: '/profile' },
+    ];
+
+    const visibleLinks = isLoggedIn
+        ? [...publicLinks, ...privateLinks]
+        : publicLinks;
+
+    const navBg = scrolled
+        ? 'bg-slate-900/95 shadow-2xl shadow-black/10 py-2'
+        : 'bg-slate-900/80 py-3';
+
+    const initials = getInitials(citizenName);
+    const avatarColor = getAvatarColor(citizenName);
+
     return (
-        <nav className="navbar-wrap" style={{
-            position: 'absolute',
-            top: '2rem',
-            left: 0,
-            right: 0,
-            zIndex: 50,
-            transition: 'all 0.5s',
-            background: scrolled ? 'rgba(15, 23, 42, 0.98)' : 'rgba(15, 23, 42, 0.85)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            borderBottom: scrolled ? '1px solid rgba(255, 255, 255, 0.05)' : '1px solid transparent',
-            boxShadow: scrolled ? '0 4px 30px rgba(0,0,0,0.5)' : 'none',
-        }}>
-            <div className="navbar-inner" style={{ maxWidth: '90rem', margin: '0 auto', padding: '0 2.5rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: '4rem' }}>
+        <nav className={`${navBg} backdrop-blur-xl border-b border-white/5 transition-all duration-300`}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6">
+                <div className="flex items-center justify-between h-12">
                     {/* Logo */}
-                    <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}>
-                        <img
-                            src="/logo.png"
-                            alt="UrbanSaarthi"
-                            style={{
-                                width: '2.25rem',
-                                height: '2.25rem',
-                                objectFit: 'contain',
-                            }}
-                        />
-                        <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <span className="navbar-logo-text" style={{ fontSize: '1.25rem', fontWeight: 900, letterSpacing: '-0.02em', color: '#f8fafc' }}>
+                    <Link to="/" className="flex items-center gap-2.5 no-underline group shrink-0">
+                        <div className="relative">
+                            <img
+                                src="/logo.png"
+                                alt="UrbanSaarthi"
+                                className="w-8 h-8 object-contain group-hover:scale-110 transition-transform"
+                            />
+                            {isLoggedIn && (
+                                <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-slate-900 rounded-full" />
+                            )}
+                        </div>
+                        <div className="flex flex-col">
+                            <span className="text-lg font-black tracking-tight text-white leading-none">
                                 UrbanSaarthi
                             </span>
-                            <LiveClock className="!text-slate-300" />
+                            <LiveClock className="!text-[9px] !text-slate-500 font-semibold" />
                         </div>
                     </Link>
 
                     {/* Desktop Nav */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.15rem' }} className="desktop-nav">
-                        {links.map((link) => (
-                            link.isExternal ? (
-                                <a
-                                    key={link.label}
-                                    href={link.to}
-                                    style={{
-                                        position: 'relative',
-                                        padding: '0.5rem 0.75rem',
-                                        fontSize: '0.875rem',
-                                        fontWeight: 600,
-                                        borderRadius: '0.5rem',
-                                        textDecoration: 'none',
-                                        transition: 'all 0.2s',
-                                        color: '#cbd5e1',
-                                        background: 'transparent',
-                                    }}
-                                    onMouseEnter={(e) => e.target.style.color = '#34D399'}
-                                    onMouseLeave={(e) => e.target.style.color = '#cbd5e1'}
-                                >
-                                    {link.label}
-                                </a>
-                            ) : (
-                                <NavLink
-                                    key={link.label}
-                                    to={link.to}
-                                    end={link.to === '/'}
-                                    style={({ isActive }) => ({
-                                        position: 'relative',
-                                        padding: '0.5rem 0.75rem',
-                                        fontSize: '0.875rem',
-                                        fontWeight: 600,
-                                        borderRadius: '0.5rem',
-                                        textDecoration: 'none',
-                                        transition: 'all 0.2s',
-                                        color: isActive ? '#34D399' : '#cbd5e1',
-                                        background: isActive ? 'rgba(16, 185, 129, 0.15)' : 'transparent',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '0.5rem'
-                                    })}
-                                >
-                                    {link.label}
-                                    {link.label === 'Broadcast' && (
-                                        <span style={{
-                                            background: '#ef4444',
-                                            width: '8px',
-                                            height: '8px',
-                                            borderRadius: '50%',
-                                            display: 'inline-block',
-                                            boxShadow: '0 2px 8px rgba(239, 68, 68, 0.5)',
-                                            animation: 'badgePulse 2s infinite'
-                                        }} />
-                                    )}
-                                </NavLink>
-                            )
+                    <div className="hidden lg:flex items-center gap-0.5">
+                        {visibleLinks.map((link) => (
+                            <NavLink
+                                key={link.to}
+                                to={link.to}
+                                end={link.to === '/'}
+                                className={({ isActive }) => {
+                                    const base = 'px-3.5 py-2 text-[13px] font-semibold rounded-lg no-underline transition-all duration-200 flex items-center gap-1.5 whitespace-nowrap';
+                                    return isActive
+                                        ? `${base} text-emerald-400 bg-emerald-500/10`
+                                        : `${base} text-slate-400 hover:text-white hover:bg-white/5`;
+                                }}
+                            >
+                                <span>{link.label}</span>
+                                {link.to === '/portal/broadcast' && isLoggedIn && (
+                                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                                )}
+                            </NavLink>
                         ))}
                     </div>
 
-                    {/* CTA */}
-                    <div className="desktop-nav" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                        <Link
-                            to="/emergency"
-                            style={{
-                                padding: '0.5rem 1rem',
-                                fontSize: '0.875rem',
-                                fontWeight: 800,
-                                color: '#fff',
-                                background: 'linear-gradient(135deg, #ef4444, #dc2626)',
-                                border: 'none',
-                                borderRadius: '0.75rem',
-                                textDecoration: 'none',
-                                transition: 'all 0.3s',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '0.375rem',
-                                boxShadow: '0 4px 14px rgba(239, 68, 68, 0.4)'
-                            }}
-                            onMouseEnter={(e) => {
-                                e.currentTarget.style.transform = 'translateY(-2px)';
-                                e.currentTarget.style.boxShadow = '0 6px 20px rgba(239, 68, 68, 0.6)';
-                            }}
-                            onMouseLeave={(e) => {
-                                e.currentTarget.style.transform = 'none';
-                                e.currentTarget.style.boxShadow = '0 4px 14px rgba(239, 68, 68, 0.4)';
-                            }}
-                        >
-                            <AlertTriangle size={16} strokeWidth={3} />
-                            SOS
-                        </Link>
-                        {/* Removed Get Started Button */}
+                    {/* CTA / Profile Section */}
+                    <div className="hidden lg:flex items-center gap-3 shrink-0">
+                        {!isLoggedIn ? (
+                            <>
+                                <Link to="/profile" className="text-slate-400 font-semibold text-sm hover:text-white transition-colors no-underline">
+                                    {t('login')}
+                                </Link>
+                                <Link
+                                    to="/profile?mode=register"
+                                    className="px-5 py-2 text-sm font-bold text-white bg-emerald-500 rounded-lg no-underline shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 hover:shadow-emerald-500/30 active:scale-95 transition-all"
+                                >
+                                    {t('signIn')}
+                                </Link>
+                            </>
+                        ) : (
+                            <div className="flex items-center gap-3">
+                                {/* Extruded Profile Box */}
+                                <div className="flex items-center gap-1 bg-slate-800/80 backdrop-blur-md border border-slate-700/50 p-1 rounded-2xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.3)] hover:shadow-[0_8px_25px_-5px_rgba(0,0,0,0.4)] hover:-translate-y-0.5 transition-all duration-300">
+                                    {/* Profile Avatar Badge */}
+                                    <Link
+                                        to="/profile"
+                                        className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-xl no-underline hover:bg-white/5 transition-all group"
+                                    >
+                                        <div
+                                            className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-black shadow-md border border-white/10"
+                                            style={{ background: avatarColor }}
+                                        >
+                                            {initials}
+                                        </div>
+                                        <span className="text-sm font-bold text-slate-200 group-hover:text-white transition-colors max-w-[100px] truncate">
+                                            {citizenName || 'Profile'}
+                                        </span>
+                                    </Link>
+
+                                    {/* Vertical divider */}
+                                    <div className="w-[1px] h-6 bg-slate-700/50 mx-1"></div>
+
+                                    {/* Logout Button */}
+                                    <button
+                                        onClick={handleNavLogout}
+                                        title="Logout"
+                                        className="w-8 h-8 rounded-xl bg-slate-700/30 hover:bg-red-500/20 border border-white/5 hover:border-red-500/30 text-slate-400 hover:text-red-400 cursor-pointer flex items-center justify-center transition-all active:scale-90 mr-1"
+                                    >
+                                        <LogOut className="w-3.5 h-3.5" strokeWidth={2.5} />
+                                    </button>
+                                </div>
+
+                                {/* SOS Button */}
+                                <Link
+                                    to="/emergency"
+                                    className="px-3 py-2 text-xs font-bold text-white bg-red-500 rounded-lg no-underline shadow-lg shadow-red-500/25 flex items-center gap-1.5 hover:bg-red-600 active:scale-95 transition-all"
+                                >
+                                    <AlertTriangle className="w-3.5 h-3.5" strokeWidth={2.5} />
+                                    SOS
+                                </Link>
+                            </div>
+                        )}
                     </div>
 
                     {/* Mobile Toggle */}
-                    <button
-                        onClick={() => setMobileOpen(!mobileOpen)}
-                        className="mobile-toggle"
-                        style={{
-                            display: 'none',
-                            padding: '0.5rem',
-                            background: 'none',
-                            border: 'none',
-                            cursor: 'pointer',
-                            color: '#f8fafc',
-                        }}
-                    >
-                        {mobileOpen ? <X style={{ width: '1.5rem', height: '1.5rem' }} /> : <Menu style={{ width: '1.5rem', height: '1.5rem' }} />}
-                    </button>
+                    <div className="lg:hidden flex items-center gap-2">
+                        {/* Mobile profile avatar */}
+                        {isLoggedIn && (
+                            <Link to="/profile" className="no-underline">
+                                <div
+                                    className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[11px] font-black shadow-md"
+                                    style={{ background: avatarColor }}
+                                >
+                                    {initials}
+                                </div>
+                            </Link>
+                        )}
+                        <button
+                            onClick={() => setMobileOpen(!mobileOpen)}
+                            className="p-2 text-white bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors"
+                        >
+                            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+                        </button>
+                    </div>
                 </div>
             </div>
 
             {/* Mobile Menu */}
-            {mobileOpen && (
-                <div style={{
-                    background: 'rgba(15, 23, 42, 0.98)',
-                    backdropFilter: 'blur(20px)',
-                    borderTop: '1px solid rgba(255, 255, 255, 0.05)',
-                    boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
-                    position: 'absolute',
-                    width: '100%',
-                    left: 0,
-                }}>
-                    <div style={{ padding: '1rem' }}>
-                        {links.map((link) => (
-                            link.isExternal ? (
-                                <a
-                                    key={link.label}
-                                    href={link.to}
-                                    style={{
-                                        display: 'block',
-                                        padding: '0.75rem 1rem',
-                                        fontSize: '0.875rem',
-                                        fontWeight: 600,
-                                        textDecoration: 'none',
-                                        borderRadius: '0.75rem',
-                                        marginBottom: '0.25rem',
-                                        color: '#cbd5e1',
+            <AnimatePresence>
+                {mobileOpen && (
+                    <div className="lg:hidden border-t border-white/5 bg-slate-900/98 backdrop-blur-2xl py-3 px-4 sm:px-6">
+                        <div className="flex flex-col gap-1">
+                            {/* Mobile profile header */}
+                            {isLoggedIn && citizenName && (
+                                <div className="flex items-center gap-3 px-4 py-3 mb-2 bg-white/5 rounded-xl">
+                                    <div
+                                        className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-black shadow-md"
+                                        style={{ background: avatarColor }}
+                                    >
+                                        {initials}
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-white m-0">{citizenName}</p>
+                                        <p className="text-[10px] font-semibold text-emerald-400 m-0 uppercase tracking-wider">Active Citizen</p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {visibleLinks.map((link) => (
+                                <NavLink
+                                    key={link.to}
+                                    to={link.to}
+                                    end={link.to === '/'}
+                                    onClick={() => setMobileOpen(false)}
+                                    className={({ isActive }) => {
+                                        const base = 'flex items-center justify-between px-4 py-3 text-sm font-semibold rounded-lg no-underline transition-all';
+                                        return isActive
+                                            ? `${base} text-emerald-400 bg-emerald-500/10`
+                                            : `${base} text-slate-400 hover:text-white hover:bg-white/5`;
                                     }}
                                 >
                                     {link.label}
-                                </a>
-                            ) : (
-                                <NavLink
-                                    key={link.label}
-                                    to={link.to}
-                                    end={link.to === '/'}
-                                    style={({ isActive }) => ({
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        padding: '0.75rem 1rem',
-                                        fontSize: '0.875rem',
-                                        fontWeight: 600,
-                                        textDecoration: 'none',
-                                        borderRadius: '0.75rem',
-                                        marginBottom: '0.25rem',
-                                        color: isActive ? '#34D399' : '#cbd5e1',
-                                        background: isActive ? 'rgba(16, 185, 129, 0.15)' : 'transparent',
-                                    })}
-                                >
-                                    {link.label}
-                                    {link.label === 'Broadcast' && (
-                                        <span style={{
-                                            background: '#ef4444',
-                                            width: '8px',
-                                            height: '8px',
-                                            borderRadius: '50%',
-                                            display: 'inline-block',
-                                            boxShadow: '0 2px 8px rgba(239, 68, 68, 0.5)',
-                                            animation: 'badgePulse 2s infinite'
-                                        }} />
-                                    )}
                                 </NavLink>
-                            )
-                        ))}
-                        <Link
-                            to="/emergency"
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '0.5rem',
-                                padding: '0.75rem 1rem',
-                                fontSize: '0.875rem',
-                                fontWeight: 800,
-                                color: '#fff',
-                                background: 'linear-gradient(135deg, #ef4444, #dc2626)',
-                                borderRadius: '0.75rem',
-                                textDecoration: 'none',
-                                marginTop: '0.5rem',
-                                boxShadow: '0 4px 14px rgba(239, 68, 68, 0.4)'
-                            }}
-                        >
-                            <AlertTriangle size={18} strokeWidth={3} />
-                            EMERGENCY SOS
-                        </Link>
+                            ))}
+                            
+                            <div className="border-t border-white/5 mt-2 pt-3">
+                                {!isLoggedIn ? (
+                                    <Link
+                                        to="/profile"
+                                        onClick={() => setMobileOpen(false)}
+                                        className="block w-full py-3 text-center text-white bg-emerald-500 font-bold rounded-lg no-underline shadow-lg"
+                                    >
+                                        {t('signInRegister')}
+                                    </Link>
+                                ) : (
+                                    <Link
+                                        to="/emergency"
+                                        onClick={() => setMobileOpen(false)}
+                                        className="flex items-center justify-center gap-2 w-full py-3 bg-red-500 text-white font-bold rounded-lg no-underline shadow-lg"
+                                    >
+                                        <AlertTriangle className="w-4 h-4" strokeWidth={2.5} />
+                                        {t('emergencySos')}
+                                    </Link>
+                                )}
+                            </div>
+                        </div>
                     </div>
-                </div>
-            )}
-
-            <style>{`
-                @media (max-width: 768px) {
-                    .desktop-nav { display: none !important; }
-                    .mobile-toggle { display: block !important; }
-                }
-            `}</style>
+                )}
+            </AnimatePresence>
         </nav>
     );
 }

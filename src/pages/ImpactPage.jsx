@@ -94,9 +94,7 @@ export default function ImpactPage() {
                 </div>
             </section>
 
-            <style>{`
-                .stat-card:hover { transform: translateY(-4px); border-color: #cbd5e1; }
-            `}</style>
+            
         </PageTransition>
     );
 }

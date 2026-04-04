@@ -17,10 +17,95 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <title>UrbanSaarthi — Civic Intelligence Platform</title>
+
+  <!-- Absolute Global Overrides for Google Translate -->
+  <style>
+    /* Force hide the massive frame at the top */
+    html body .skiptranslate iframe,
+    html body iframe.goog-te-banner-frame {
+      display: none !important;
+      visibility: hidden !important;
+      height: 0px !important;
+    }
+    
+    /* Stop the layout shifting down */
+    html body {
+      top: 0px !important;
+      position: static !important;
+    }
+
+    /* Hide the floating left-side circular button / logo and spinners */
+    html body .goog-logo-link,
+    html body .VIpgJd-Zvi9od-ORHb-OEVmcd,
+    html body .VIpgJd-Zvi9od-aZ2wEe-wOHMyf,
+    html body .goog-te-spinner-pos,
+    html body .goog-te-gadget img {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+
+    /* Style the native wrapper natively */
+    html body .goog-te-gadget {
+      color: transparent !important;
+      font-size: 0px !important;
+    }
+
+    html body .goog-te-gadget select.goog-te-combo {
+      margin: 0 !important;
+      padding: 0 !important;
+      color: #60a5fa !important;
+      background: transparent !important;
+      background-color: transparent !important;
+      border: none !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      font-family: ui-sans-serif, system-ui, sans-serif !important;
+      outline: none !important;
+      text-transform: uppercase !important;
+      cursor: pointer !important;
+      appearance: none !important; /* Removes native dropdown styling */
+      -webkit-appearance: none !important;
+      -moz-appearance: none !important;
+    }
+
+    html body .goog-te-gadget select.goog-te-combo option {
+      background: #1e293b !important;
+      color: #fff !important;
+    }
+
+    /* Hide pop-ups */
+    html body #goog-gt-tt, 
+    html body .goog-text-highlight {
+      display: none !important;
+      box-shadow: none !important;
+    }
+  </style>
 </head>
 
 <body>
+  <!-- Hidden Google Translate Element -->
+  <div id="google_translate_element" style="display: none !important; opacity: 0; width: 0; height: 0; overflow: hidden; position: absolute; top: -9999px;"></div>
+
   <div id="root"></div>
+  
+  <!-- Google Translate Setup -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'en,hi', // Limit to English and Hindi for UrbanSaarthi
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+  <!-- Google Maps API -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_GOOGLE_MAPS_API_KEY&libraries=places"></script>
+
   <script type="module" src="/src/main.jsx"></script>
 </body>
 

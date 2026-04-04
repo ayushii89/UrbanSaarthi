@@ -131,9 +131,7 @@ export default function FeaturesPage() {
                 </div>
             </section>
 
-            <style>{`
-                .feature-card:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,0,0.06); border-color: rgba(16, 185, 129, 0.3); }
-            `}</style>
+            
         </PageTransition>
     );
 }

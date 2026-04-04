@@ -1,17 +1,29 @@
-
 import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
-import { MapPin, Mail, Phone, ExternalLink } from 'lucide-react';
+import { MapPin, Mail, Phone, ExternalLink, ShieldCheck } from 'lucide-react';
 
-const footerLinks = [
-    { label: 'Live Map', to: '/live-map' },
+const platformLinks = [
+    { label: 'Garbage Tracking', to: '/live-map' },
+    { label: 'Healthcare AI+', to: '/portal/healthcare' },
+    { label: 'AI Complaints', to: '/complaints' },
+    { label: 'City Broadcasts', to: '/portal/broadcast' },
+    { label: 'Emergency SOS', to: '/emergency' },
 ];
 
 const quickLinks = [
-    { label: 'Track Trucks', to: '/live-map' },
-    { label: 'Driver Portal', to: '/driver.html' },
-    { label: 'Blood Bank', isExternal: false, to: '/blood-bank' },
+    { label: 'Citizen Portal', to: '/profile' },
+    { label: 'Driver Login', to: '/driver-portal/driver.html', external: true },
+    { label: 'Privacy Policy', to: '#' },
+    { label: 'Terms of Use', to: '#' },
+];
+
+const emergencyNumbers = [
+    { label: 'Central Helpline', number: '112' },
+    { label: 'Women Care', number: '181' },
+    { label: 'Ambulance', number: '108' },
+    { label: 'Child Protection', number: '1098' },
+    { label: 'Anti-Corruption', number: '1031' },
 ];
 
 export default function Footer() {
@@ -25,210 +37,157 @@ export default function Footer() {
     const blobOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0, 0.5, 1]);
 
     return (
-        <footer ref={footerRef} style={{
-            position: 'relative',
-            overflow: 'hidden',
-            paddingTop: '5rem',
-            paddingBottom: '2rem',
-        }}>
-            {/* City skyline background image */}
-            <div style={{
-                position: 'absolute',
-                inset: 0,
-                zIndex: 0,
-            }}>
+        <footer ref={footerRef} className="relative overflow-hidden pt-20 pb-8 bg-slate-950">
+            {/* Background Image & Overlay */}
+            <div className="absolute inset-0 pointer-events-none">
                 <img
                     src="/footer_city_bg.png"
                     alt="City skyline"
-                    style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                        objectPosition: 'center bottom',
-                    }}
+                    className="w-full h-full object-cover object-bottom opacity-40 mix-blend-overlay"
                 />
-                {/* Dark overlay for readability */}
-                <div style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background: 'linear-gradient(180deg, rgba(10,15,30,0.92) 0%, rgba(10,15,30,0.85) 50%, rgba(10,15,30,0.75) 100%)',
-                }} />
+                <div className="absolute inset-0 bg-linear-to-b from-slate-950 via-slate-950/95 to-slate-950/80" />
             </div>
 
-            {/* Animated accent blobs */}
-            <motion.div style={{
-                position: 'absolute',
-                bottom: '-25%',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                width: '150%',
-                height: '85%',
-                borderRadius: '50% 50% 0 0',
-                background: 'radial-gradient(ellipse at 50% 100%, rgba(16,185,129,0.15) 0%, rgba(16,185,129,0.08) 30%, transparent 60%)',
-                pointerEvents: 'none',
-                filter: 'blur(20px)',
-                scale: blobScale,
-                opacity: blobOpacity,
-            }} />
+            {/* Animated Glow Component */}
+            <motion.div 
+                style={{ scale: blobScale, opacity: blobOpacity }}
+                className="absolute -bottom-1/4 left-1/2 -translate-x-1/2 w-[150%] h-[85%] rounded-t-[100%] bg-radial-gradient from-emerald-500/15 via-emerald-500/5 to-transparent blur-3xl pointer-events-none" 
+            />
 
-            {/* Gradient separator line */}
-            <div style={{
-                position: 'absolute',
-                top: 0,
-                left: '10%',
-                right: '10%',
-                height: '1px',
-                background: 'linear-gradient(90deg, transparent, rgba(16,185,129,0.5) 30%, rgba(52,211,153,0.4) 60%, transparent)',
-                zIndex: 10,
-            }} />
+            {/* Top Border Glow */}
+            <div className="absolute top-0 left-[10%] right-[10%] h-px bg-linear-to-r from-transparent via-emerald-500/50 to-transparent shadow-[0_0_15px_rgba(16,185,129,0.3)]" />
 
-            <div style={{ maxWidth: '90rem', margin: '0 auto', padding: '0 2.5rem', position: 'relative', zIndex: 10 }}>
-
-                {/* Top section — logo + grid */}
+            <div className="max-w-7xl mx-auto px-6 relative z-10">
+                {/* Main Content Grid */}
                 <motion.div
                     initial={{ opacity: 0, y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.7 }}
-                    className="footer-grid"
-                    style={{
-                        marginBottom: '4rem',
-                    }}
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 lg:gap-8 mb-16"
                 >
-                    {/* Brand column */}
-                    <div>
-                        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none', marginBottom: '1rem' }}>
-                            <img src="/logo.png" alt="UrbanSaarthi" style={{ width: '2.5rem', height: '2.5rem', objectFit: 'contain' }} />
-                            <span style={{ fontSize: '1.5rem', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.02em' }}>UrbanSaarthi</span>
+                    {/* Brand Column */}
+                    <div className="lg:col-span-1.5">
+                        <Link to="/" className="flex items-center gap-3 no-underline mb-6 group">
+                            <img src="/logo.png" alt="UrbanSaarthi" className="w-10 h-10 object-contain group-hover:rotate-12 transition-transform" />
+                            <span className="text-2xl font-black text-white tracking-tighter">UrbanSaarthi</span>
                         </Link>
-                        <p style={{ fontSize: '0.9375rem', color: '#94a3b8', fontWeight: 500, lineHeight: 1.7, marginBottom: '1.5rem' }}>
-                            AI-Powered Civic Intelligence Platform. Empowering cities through data transparency & real-time tracking for cleaner communities.
+                        <p className="text-sm text-slate-400 font-medium leading-relaxed mb-8 max-w-xs">
+                            Secure, AI-powered civic intelligence for modern cities. We bridge the gap between people and governance through real-time data and intelligent response.
                         </p>
-                        <div style={{ display: 'flex', gap: '0.75rem' }}>
-                            <a href="#" style={{
-                                width: '2.25rem', height: '2.25rem', borderRadius: '0.5rem',
-                                background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                color: '#94a3b8', textDecoration: 'none', transition: 'all 0.2s',
-                                fontSize: '0.875rem',
-                            }} className="social-icon">𝕏</a>
-                            <a href="#" style={{
-                                width: '2.25rem', height: '2.25rem', borderRadius: '0.5rem',
-                                background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                color: '#94a3b8', textDecoration: 'none', transition: 'all 0.2s',
-                                fontSize: '0.875rem',
-                            }} className="social-icon">in</a>
-                            <a href="#" style={{
-                                width: '2.25rem', height: '2.25rem', borderRadius: '0.5rem',
-                                background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                color: '#94a3b8', textDecoration: 'none', transition: 'all 0.2s',
-                                fontSize: '0.875rem',
-                            }} className="social-icon">▶</a>
-                        </div>
-                    </div>
-
-                    {/* Platform */}
-                    <div>
-                        <h4 style={{ fontSize: '0.8125rem', fontWeight: 800, color: '#e2e8f0', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '1.25rem' }}>Platform</h4>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                            {footerLinks.map(link => (
-                                <Link key={link.label} to={link.to} className="footer-link"
-                                    style={{ fontSize: '0.875rem', fontWeight: 600, color: '#94a3b8', textDecoration: 'none', transition: 'color 0.2s', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                                    {link.label}
-                                </Link>
+                        
+                        <div className="flex gap-3 mb-8">
+                            {['tw', 'in', 'yt'].map((platform, i) => (
+                                <a key={i} href="#" className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 hover:border-emerald-500/50 transition-all no-underline text-xs font-black uppercase tracking-tighter">
+                                    {platform}
+                                </a>
                             ))}
                         </div>
+
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-black text-emerald-400 uppercase tracking-widest">
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            Government Verified Portal
+                        </div>
                     </div>
 
-                    {/* Quick Links */}
+                    {/* Platform Links */}
                     <div>
-                        <h4 style={{ fontSize: '0.8125rem', fontWeight: 800, color: '#e2e8f0', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '1.25rem' }}>Resources</h4>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                            {quickLinks.map(link => (
-                                link.to.endsWith('.html') ? (
-                                    <a key={link.label} href={link.to} className="footer-link"
-                                        style={{ fontSize: '0.875rem', fontWeight: 600, color: '#94a3b8', textDecoration: 'none', transition: 'color 0.2s' }}>
-                                        {link.label}
-                                    </a>
-                                ) : (
-                                    <Link key={link.label} to={link.to} className="footer-link"
-                                        style={{ fontSize: '0.875rem', fontWeight: 600, color: '#94a3b8', textDecoration: 'none', transition: 'color 0.2s' }}>
+                        <h4 className="text-[11px] font-black text-white uppercase tracking-widest mb-6">Explore Platform</h4>
+                        <ul className="m-0 p-0 list-none space-y-3.5">
+                            {platformLinks.map(link => (
+                                <li key={link.label}>
+                                    <Link to={link.to} className="text-sm font-bold text-slate-400 hover:text-emerald-400 no-underline transition-colors">
                                         {link.label}
                                     </Link>
-                                )
+                                </li>
                             ))}
-                        </div>
+                        </ul>
                     </div>
 
-                    {/* Contact */}
+                    {/* Quick Resources */}
                     <div>
-                        <h4 style={{ fontSize: '0.8125rem', fontWeight: 800, color: '#e2e8f0', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '1.25rem' }}>Contact</h4>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: '#94a3b8', fontWeight: 500 }}>
-                                <Mail style={{ width: '0.875rem', height: '0.875rem', color: '#64748b' }} />
-                                urbansaarthi@gmail.com
-                            </div>
+                        <h4 className="text-[11px] font-black text-white uppercase tracking-widest mb-6">Resources</h4>
+                        <ul className="m-0 p-0 list-none space-y-3.5">
+                            {quickLinks.map(link => (
+                                <li key={link.label}>
+                                    {link.external ? (
+                                        <a href={link.to} className="text-sm font-bold text-slate-400 hover:text-emerald-400 no-underline transition-colors flex items-center gap-1.5">
+                                            {link.label}
+                                            <ExternalLink size={10} className="mt-0.5 opacity-50" />
+                                        </a>
+                                    ) : (
+                                        <Link to={link.to} className="text-sm font-bold text-slate-400 hover:text-emerald-400 no-underline transition-colors">
+                                            {link.label}
+                                        </Link>
+                                    )}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
 
-                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.5rem', fontSize: '0.875rem', color: '#94a3b8', fontWeight: 500 }}>
-                                <MapPin style={{ width: '0.875rem', height: '0.875rem', color: '#64748b', flexShrink: 0, marginTop: '0.125rem' }} />
-                                NIT Rourkela, Odisha 769008
-                            </div>
-                        </div>
+                    {/* Emergency Contacts */}
+                    <div>
+                        <h4 className="text-[11px] font-black text-white uppercase tracking-widest mb-6 flex items-center gap-2">
+                            🚨 Hotlines
+                        </h4>
+                        <ul className="m-0 p-0 list-none space-y-3.5">
+                            {emergencyNumbers.map(e => (
+                                <li key={e.number}>
+                                    <a href={`tel:${e.number}`} className="flex items-center justify-between group no-underline">
+                                        <span className="text-sm font-bold text-slate-400 group-hover:text-red-400 transition-colors">{e.label}</span>
+                                        <span className="text-[10px] font-black bg-red-500/10 text-red-500 px-2 py-1 rounded-md ring-1 ring-red-500/20 group-hover:bg-red-500 group-hover:text-white transition-all ring-offset-2 ring-offset-slate-900 group-hover:scale-105">{e.number}</span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {/* Contact Info */}
+                    <div>
+                        <h4 className="text-[11px] font-black text-white uppercase tracking-widest mb-6">Contact NITR</h4>
+                        <ul className="m-0 p-0 list-none space-y-4">
+                            <li className="flex items-start gap-3">
+                                <Phone className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                                <span className="text-[13px] font-bold text-slate-400 leading-tight">1800-112-4567<br/><span className="text-[10px] font-medium opacity-50 tracking-wider">CIVIC HELPLINE</span></span>
+                            </li>
+                            <li className="flex items-start gap-3">
+                                <Mail className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                                <span className="text-[13px] font-bold text-slate-400 truncate">support@urbansaarthi.gov.in</span>
+                            </li>
+                            <li className="flex items-start gap-3">
+                                <MapPin className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                                <span className="text-[13px] font-bold text-slate-400 leading-relaxed">National Institute of Tech<br/>Rourkela, Odisha 769008</span>
+                            </li>
+                        </ul>
                     </div>
                 </motion.div>
 
-                {/* Horizontal scrolling ticker — dark AI-powered theme */}
-                <div style={{
-                    overflow: 'hidden', position: 'relative', marginBottom: '2rem',
-                    padding: '1rem 0', borderTop: '1px solid rgba(255,255,255,0.08)', borderBottom: '1px solid rgba(255,255,255,0.08)',
-                    background: 'rgba(0,0,0,0.3)',
-                    backdropFilter: 'blur(8px)',
-                    borderRadius: '0.5rem',
-                }}>
-                    <div style={{ position: 'absolute', left: 0, top: 0, width: '5rem', height: '100%', background: 'linear-gradient(90deg, rgba(10,15,30,0.95), transparent)', zIndex: 5 }} />
-                    <div style={{ position: 'absolute', right: 0, top: 0, width: '5rem', height: '100%', background: 'linear-gradient(270deg, rgba(10,15,30,0.95), transparent)', zIndex: 5 }} />
-                    <p className="animate-ticker" style={{
-                        fontSize: '0.8125rem', fontWeight: 700, color: '#10B981', whiteSpace: 'nowrap',
-                        letterSpacing: '0.15em', textTransform: 'uppercase',
-                    }}>
-                        UrbanSaarthi ✦ AI-Powered Civic Platform ✦ Smart Waste Management ✦ AI Route Optimization ✦ Machine Learning Analytics ✦ Real-Time GPS ✦ AI Emergency Response ✦ Firebase Powered ✦ Intelligent City Solutions ✦ AI-Driven Clean Cities ✦ OSRM Routing ✦ NIT Rourkela ✦ UrbanSaarthi ✦ AI-Powered Civic Platform ✦ Smart Waste Management ✦ AI Route Optimization
+                {/* News Ticker Ticker */}
+                <div className="relative overflow-hidden mb-12 py-3 px-6 rounded-2xl bg-black/40 border border-white/5 backdrop-blur-md">
+                    <div className="absolute left-0 top-0 w-24 h-full bg-linear-to-r from-slate-950 to-transparent z-10" />
+                    <div className="absolute right-0 top-0 w-24 h-full bg-linear-to-l from-slate-950 to-transparent z-10" />
+                    <p className="animate-ticker text-[10px] font-black text-emerald-500/80 uppercase tracking-[0.3em] whitespace-nowrap m-0">
+                        UrbanSaarthi ✦ AI-Powered Civic Platform ✦ Smart Waste Management ✦ AI Route Optimization ✦ Machine Learning Analytics ✦ Real-Time GPS ✦ AI Emergency Response ✦ Firebase Powered ✦ Intelligent City Solutions ✦ AI-Driven Clean Cities ✦ OSRM Routing ✦ NIT Rourkela ✦ UrbanSaarthi ✦ AI-Powered Civic Platform
                     </p>
                 </div>
 
-                {/* Bottom bar */}
-                <div className="footer-bottom" style={{
-                    paddingTop: '1.5rem',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '1rem',
-                }}>
-                    <p style={{ fontSize: '0.8125rem', color: '#64748b', fontWeight: 500 }}>
-                        © {new Date().getFullYear()} UrbanSaarthi Inc. All rights reserved.
+                {/* Footer Bottom Bar */}
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-8 border-t border-white/5">
+                    <p className="text-[11px] font-bold text-slate-500 tracking-wider">
+                        © {new Date().getFullYear()} NITR MetaMinds. All government protocols observed.
                     </p>
-                    <div className="footer-bottom-links" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-                        <a href="#" className="footer-link" style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#64748b', textDecoration: 'none' }}>Privacy Policy</a>
-                        <a href="#" className="footer-link" style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#64748b', textDecoration: 'none' }}>Terms of Service</a>
-                        <span style={{ fontSize: '0.8125rem', color: '#64748b', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                            Made by <span style={{ color: '#f43f5e', fontWeight: 600 }}>TechSaarthi</span>
-                        </span>
+                    <div className="flex items-center gap-8">
+                        <Link to="#" className="text-[11px] font-black text-slate-500 hover:text-emerald-400 no-underline transition-colors tracking-widest uppercase">Privacy</Link>
+                        <Link to="#" className="text-[11px] font-black text-slate-500 hover:text-emerald-400 no-underline transition-colors tracking-widest uppercase">Terms</Link>
+                        <div className="flex items-center gap-2">
+                            <span className="text-[10px] font-bold text-slate-400 tracking-widest uppercase">Developed by</span>
+                            <span className="text-[11px] font-black text-rose-500 tracking-tighter">TECH SAARTHI</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <style>{`
-                .footer-link:hover { color: #10B981 !important; }
-                .social-icon:hover { background: #10B981 !important; color: #fff !important; border-color: #10B981 !important; transform: translateY(-2px); }
-                @media (max-width: 768px) {
-                    .footer-grid { grid-template-columns: 1fr 1fr !important; gap: 2rem !important; }
-                }
-                @media (max-width: 480px) {
-                    .footer-grid { grid-template-columns: 1fr !important; }
-                }
-            `}</style>
+            
         </footer>
     );
 }

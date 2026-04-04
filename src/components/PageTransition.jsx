@@ -1,9 +1,9 @@
 import { motion } from 'framer-motion';
 
 const pageVariants = {
-    initial: { opacity: 0 },
-    animate: { opacity: 1 },
-    exit: { opacity: 0 },
+    initial: { opacity: 0, y: 16 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -8 },
 };
 
 export default function PageTransition({ children }) {
@@ -13,7 +13,7 @@ export default function PageTransition({ children }) {
             initial="initial"
             animate="animate"
             exit="exit"
-            transition={{ duration: 0.15, ease: 'easeOut' }}
+            transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
         >
             {children}
         </motion.div>
