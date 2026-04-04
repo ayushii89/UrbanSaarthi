@@ -4,14 +4,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MessageCircle, X, Send, Bot, User, Sparkles } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
-const SYSTEM_PROMPT = `You are Saarthi AI, the intelligent assistant for UrbanSaarthi — India's AI-powered civic platform for Delhi. You help citizens with:
-- Garbage truck tracking & waste management
-- Healthcare services & hospital info
-- Filing civic complaints
-- Emergency SOS services
-- City broadcasts & government notices
-- Profile & dashboard queries
-Keep responses concise (2-3 sentences max), helpful, and friendly. Use emojis sparingly.`;
+const SYSTEM_PROMPT = `You are Saarthi AI, the advanced civic intelligence assistant for Tech Saarthi — India's premier AI-powered urban governance platform. Your mission is to provide professional, data-driven, and rapid assistance to citizens regarding:
+- Garbage truck tracking & real-time waste management
+- Healthcare services, hospital availability & medical record access
+- Filing and tracking verified civic complaints
+- Rapid emergency SOS dispatching & coordination
+- Official city broadcasts & government advisories
+- Citizen dashboards, service history & digital identity
+Maintain a highly professional, authoritative yet helpful tone. Responses must be concise, accurate, and reflect the production-ready nature of the platform.`;
 
 const QUICK_PROMPTS = [
     { label: '🚛 Track Garbage Truck', msg: 'How do I track the nearest garbage truck?' },
@@ -23,7 +23,7 @@ const QUICK_PROMPTS = [
 export default function SaarthiAI() {
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState([
-        { role: 'bot', text: 'Namaste! 🙏 I\'m Saarthi AI, your civic assistant. How can I help you today?' }
+        { role: 'bot', text: 'Welcome to Tech Saarthi. I am Saarthi AI, your dedicated civic assistant. How may I assist you with city services today?' }
     ]);
     const [input, setInput] = useState('');
     const [isTyping, setIsTyping] = useState(false);
@@ -71,10 +71,10 @@ export default function SaarthiAI() {
             return 'Visit the **Dashboard** page to manage your citizen profile! 👤 You can view your complaints, medical records, and government documents all in one place. Register with your name and phone number.';
         }
         if (lower.includes('hello') || lower.includes('hi') || lower.includes('hey') || lower.includes('namaste')) {
-            return 'Hello! 👋 Welcome to UrbanSaarthi. I can help you with garbage tracking, healthcare, complaints, emergencies, and more. What would you like to know?';
+            return 'Hello! 👋 Welcome to Tech Saarthi. I can assist you with real-time garbage tracking, healthcare access, complaint resolution, and emergency response. What would you like to explore?';
         }
         if (lower.includes('thank')) {
-            return 'You\'re welcome! 😊 Feel free to ask me anything about UrbanSaarthi services anytime.';
+            return 'It is my pleasure to assist. Please feel free to reach out to Saarthi AI for any further civic service needs.';
         }
         return 'I can help you with garbage truck tracking, healthcare services, filing complaints, emergency SOS, city broadcasts, and managing your citizen profile. What would you like to explore? 🏙️';
     };

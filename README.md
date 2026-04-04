@@ -1,8 +1,20 @@
 # 🏙️ UrbanSaarthi — Smart City Civic Portal
 
+<p align="center">
+  <img src="public/logo.png" width="100" alt="UrbanSaarthi Logo" />
+</p>
+
+<p align="center">
+  <a href="https://urbansaarthi-a2684.web.app/">
+    <img src="https://img.shields.io/badge/Live-Demo-emerald?style=for-the-badge&logo=firebase" alt="Live Demo" />
+  </a>
+  <img src="https://img.shields.io/badge/Status-Production--Ready-blue?style=for-the-badge" alt="Status" />
+  <img src="https://img.shields.io/badge/License-MIT-slate?style=for-the-badge" alt="License" />
+</p>
+
 > **A unified civic engagement platform** empowering citizens with real-time city services, emergency response, healthcare access, and direct government interaction.
 
-**Team NITR MetaMinds** · Built with React + Vite · Deployed on Firebase
+**Tech Saarthi** · Built with React + Vite · Deployed on Firebase
 
 ---
 
@@ -56,38 +68,17 @@
 │   │
 │   ├── components/             # Reusable UI components
 │   │   ├── Navbar.jsx          # Main navigation bar
-│   │   ├── TopInfoBar.jsx      # Top info strip
 │   │   ├── Footer.jsx          # Site footer
 │   │   ├── HeroSection.jsx     # Landing hero
 │   │   ├── SaarthiAI.jsx       # AI chatbot assistant
-│   │   ├── FloatingProfile.jsx # Floating profile widget
-│   │   ├── Profile/            # Profile dashboard components
 │   │   └── SOS/                # Emergency SOS sub-components
 │   │
 │   ├── pages/                  # Route-level page components
 │   │   ├── HomePage.jsx
 │   │   ├── LiveMapPage.jsx
-│   │   ├── EmergencySOSPage.jsx
-│   │   ├── ComplaintsPage.jsx
-│   │   ├── CommunityPage.jsx
-│   │   ├── ProfilePage.jsx
-│   │   ├── HealthcareFrame.jsx
-│   │   └── HelplinePage.jsx
-│   │
-│   ├── context/                # React context providers
-│   │   ├── LangContext.jsx     # Internationalization
-│   │   └── ThemeContext.jsx    # Theme management
+│   │   └── ...
 │   │
 │   └── utils/                  # Utility functions
-│       ├── profileUtils.js
-│       ├── sosUtils.js
-│       └── stateData.js
-│
-└── public/                     # Static assets
-    ├── healthcare/             # Healthcare portal (standalone)
-    ├── driver-portal/          # Driver portal
-    ├── slides/                 # Hero slideshow images
-    └── *.png, *.jpg            # Media assets
 ```
 
 ---
@@ -103,8 +94,8 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/<your-username>/NITR-MetaMinds.git
-cd NITR-MetaMinds
+git clone https://github.com/<your-username>/Tech-Saarthi.git
+cd Tech-Saarthi
 
 # Install dependencies
 npm install
@@ -113,16 +104,11 @@ npm install
 npm run dev
 ```
 
-The app will be available at `http://localhost:5173`
+The app will be available at `http://localhost:5173` and the production deployment can be visited at [urbansaarthi-a2684.web.app](https://urbansaarthi-a2684.web.app/).
 
-### Build for Production
+### Deployment
 
-```bash
-npm run build
-npm run preview
-```
-
-### Deploy to Firebase
+To deploy the application to Firebase Hosting:
 
 ```bash
 npm run build
@@ -137,9 +123,9 @@ Private modules (Live Map, Healthcare, Broadcasts, Complaints, Community) are ga
 
 ---
 
-## 📄 License
+## 📄 Mission
 
-This project was developed by **Team NITR MetaMinds** for the Smart India Hackathon / civic tech competition.
+Tech Saarthi is committed to bridging the gap between citizens and urban governance through innovative AI solutions and real-time civic intelligence. Our platform focuses on transparency, rapid response, and data-driven city management.
 
 ---
 

@@ -144,7 +144,7 @@ export default function Footer() {
 
                     {/* Contact Info */}
                     <div>
-                        <h4 className="text-[11px] font-black text-white uppercase tracking-widest mb-6">Contact NITR</h4>
+                        <h4 className="text-[11px] font-black text-white uppercase tracking-widest mb-6">Contact Tech Saarthi</h4>
                         <ul className="m-0 p-0 list-none space-y-4">
                             <li className="flex items-start gap-3">
                                 <Phone className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
@@ -156,7 +156,7 @@ export default function Footer() {
                             </li>
                             <li className="flex items-start gap-3">
                                 <MapPin className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                                <span className="text-[13px] font-bold text-slate-400 leading-relaxed">National Institute of Tech<br/>Rourkela, Odisha 769008</span>
+                                <span className="text-[13px] font-bold text-slate-400 leading-relaxed">Tech Saarthi Operations<br/>Smart City Innovation Hub</span>
                             </li>
                         </ul>
                     </div>
@@ -167,14 +167,14 @@ export default function Footer() {
                     <div className="absolute left-0 top-0 w-24 h-full bg-linear-to-r from-slate-950 to-transparent z-10" />
                     <div className="absolute right-0 top-0 w-24 h-full bg-linear-to-l from-slate-950 to-transparent z-10" />
                     <p className="animate-ticker text-[10px] font-black text-emerald-500/80 uppercase tracking-[0.3em] whitespace-nowrap m-0">
-                        UrbanSaarthi ✦ AI-Powered Civic Platform ✦ Smart Waste Management ✦ AI Route Optimization ✦ Machine Learning Analytics ✦ Real-Time GPS ✦ AI Emergency Response ✦ Firebase Powered ✦ Intelligent City Solutions ✦ AI-Driven Clean Cities ✦ OSRM Routing ✦ NIT Rourkela ✦ UrbanSaarthi ✦ AI-Powered Civic Platform
+                        UrbanSaarthi ✦ AI-Powered Civic Platform ✦ Smart Waste Management ✦ AI Route Optimization ✦ Machine Learning Analytics ✦ Real-Time GPS ✦ AI Emergency Response ✦ Firebase Powered ✦ Intelligent City Solutions ✦ AI-Driven Clean Cities ✦ OSRM Routing ✦ Tech Saarthi ✦ UrbanSaarthi ✦ AI-Powered Civic Platform
                     </p>
                 </div>
 
                 {/* Footer Bottom Bar */}
                 <div className="flex flex-col md:flex-row items-center justify-between gap-6 pt-8 border-t border-white/5">
                     <p className="text-[11px] font-bold text-slate-500 tracking-wider">
-                        © {new Date().getFullYear()} NITR MetaMinds. All government protocols observed.
+                        © {new Date().getFullYear()} Tech Saarthi. All government protocols observed.
                     </p>
                     <div className="flex items-center gap-8">
                         <Link to="#" className="text-[11px] font-black text-slate-500 hover:text-emerald-400 no-underline transition-colors tracking-widest uppercase">Privacy</Link>
