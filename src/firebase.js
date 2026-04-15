@@ -1,18 +1,18 @@
-import { initializeApp } from 'firebase/app';
-import { getDatabase } from 'firebase/database';
-import { getStorage } from 'firebase/storage';
+import { initializeApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getDatabase } from "firebase/database";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAqAEiCZ6X9vhRwordFSJFJzXUFlgt7ri8",
-    authDomain: "urbansaarthi-a2684.firebaseapp.com",
-    projectId: "urbansaarthi-a2684",
-    storageBucket: "urbansaarthi-a2684.firebasestorage.app",
-    messagingSenderId: "198130402043",
-    appId: "1:198130402043:web:7422f6fc5877d63513665e",
-    measurementId: "G-R519S7Q2SH",
-    databaseURL: "https://urbansaarthi-a2684-default-rtdb.firebaseio.com",
+  apiKey: "AIzaSyDqOrzvnEYDILXbSKLwGtwyNB07QauOYjI",
+  authDomain: "my-urbansaarthi.firebaseapp.com",
+  projectId: "my-urbansaarthi",
+  databaseURL: "https://my-urbansaarthi-default-rtdb.firebaseio.com",
+  storageBucket: "my-urbansaarthi.firebasestorage.app",
+  messagingSenderId: "608551190612",
+  appId: "1:608551190612:web:7951007b168f3ea3aeedc1",
 };
 
 const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);
 export const db = getDatabase(app);
-export const storage = getStorage(app);
+export default app;
